@@ -99,6 +99,7 @@ function readDelivery(){
 readDelivery()
 function startCheckout(input){
  const lines={...input}
+ const checkoutId=newCheckoutId()
  const ids=Object.keys(lines).map(Number)
  if(!ids.length||ids.some(n=>!byId(n)||!inStock(n)||!Number.isSafeInteger(lines[n])||lines[n]<1))return
  const t=totals(lines),dialog=document.getElementById('checkout')
@@ -182,7 +183,7 @@ function startCheckout(input){
  link.addEventListener('click',()=>{step(2);forgetDelivery();notice.hidden=true})
  const clean=s=>s.trim().replace(/\s+/g,' ')
  form.oninput=e=>e.target.setCustomValidity('')
- form.onsubmit=e=>{
+ form.onsubmit=async e=>{
    e.preventDefault()
    for(const field of form.querySelectorAll('[required]')){
      if(!clean(field.value)){field.setCustomValidity('Please complete this field.');field.reportValidity();return}
@@ -190,14 +191,24 @@ function startCheckout(input){
    const values=Object.fromEntries([...new FormData(form)].map(([key,v])=>[key,clean(v)]))
    const phone=digits(values.phone).replace(/[()\s-]/g,'').replace(/^(?:\+20|0020|20)1/,'01')
    if(!/^01[0125]\d{8}$/.test(phone)){const field=form.elements.phone;field.setCustomValidity('Enter an Egyptian mobile number, e.g. 010 1234 5678.');field.reportValidity();return}
+   const submit=form.querySelector('button[type=submit]'),idle=submit.textContent
+   let problem=form.querySelector('.formError84')
+   if(!problem){problem=document.createElement('p');problem.className='formError84';problem.setAttribute('role','alert');problem.style.cssText='color:#b3261e;margin:.5rem 0';submit.before(problem)}
+   problem.textContent='';submit.disabled=true;submit.textContent='Placing your order…'
+   const placed=await noirApi.order({requestId:checkoutId,customer:values.customer,phone,governorate:values.region,area:values.area,street:values.street,notes:values.notes||'',payment:paymentCodes[values.payment],items:ids.map(n=>({design:n,quantity:lines[n]}))})
+   submit.disabled=false;submit.textContent=idle
+   if(!placed.ok&&!placed.offline){problem.textContent=placed.message;return}
+   // The server's totals win. If the store API is unreachable the order still goes to WhatsApp as before.
+   const sum=placed.ok?{subtotal:placed.data.subtotal,pairs:placed.data.pairs,saving:placed.data.duoSaving,fee:placed.data.deliveryFee,total:placed.data.total-placed.data.deliveryFee}:{...t,fee:deliveryFee}
+   const ref=placed.ok?placed.data.orderNumber:''
    syncPayment()
    const address=[values.customer,phone,values.region+' · '+values.area,values.street,values.notes?'Notes: '+values.notes:''].filter(Boolean).join('\n')
-   const message=['Hi NOIR! I’d like to order:','',...products.map((p,i)=>p+' — '+money(unitPrice(ids[i])*lines[ids[i]])),'','Subtotal: '+money(t.subtotal)]
-   if(t.pairs)message.push('Duo savings × '+t.pairs+': −'+money(t.saving))
-   message.push('Delivery: '+money(deliveryFee),'Order total: '+money(t.total+deliveryFee),'Estimated arrival if confirmed today: '+deliveryWindow(),'','Delivery details',address,'','Payment method: '+values.payment,values.payment===waysToPay[0]?'Please confirm availability and arrival date.':'Please confirm availability, arrival date and transfer details.')
+   const message=['Hi NOIR! I’d like to order:',...(ref?['Order ref: '+ref]:[]),'',...products.map((p,i)=>p+' — '+money(unitPrice(ids[i])*lines[ids[i]])),'','Subtotal: '+money(sum.subtotal)]
+   if(sum.pairs)message.push('Duo savings × '+sum.pairs+': −'+money(sum.saving))
+   message.push('Delivery: '+money(sum.fee),'Order total: '+money(sum.total+sum.fee),'Estimated arrival if confirmed today: '+deliveryWindow(),'','Delivery details',address,'','Payment method: '+values.payment,values.payment===waysToPay[0]?'Please confirm availability and arrival date.':'Please confirm availability, arrival date and transfer details.')
    if(!info.hidden)message.splice(-1,0,'Transfer to: '+transferNumber)
    link.href=contact(message.join('\n'))
-   review.querySelector('#addressPreview').textContent=address+'\n\nPayment method: '+values.payment+(info.hidden?'\nPay the courier when your order arrives.':'')
+   review.querySelector('#addressPreview').textContent=(ref?'Order ref: '+ref+'\n\n':'')+address+'\n\nPayment method: '+values.payment+(info.hidden?'\nPay the courier when your order arrives.':'')
    review.querySelector('#addressPreview').after(info)
    saveDelivery();step(1);form.hidden=true;review.hidden=false;dialog.scrollTop=0;review.querySelector('.ask').focus({preventScroll:true})
  }

@@ -20,11 +20,13 @@ const plate=([n,x,y,name])=>{
 }
 const signatures={17:"A slim card holder with the bold colours of a favourite mixtape.",18:"A pink jewellery case for her, inspired by a handwritten summer mixtape.","2":"A vintage metal wallet for a personal style as rich as deep indigo.","4":"A vintage metal wallet that lets your playful side peek through.","5":"A vintage metal wallet that brings a touch of golden moonlight to your style.","9":"A vintage metal wallet that echoes the quiet elegance of your style.","12":"A vintage metal wallet for those who find elegance in a single brushstroke.","15":"A vintage metal wallet for those who make scarlet their signature.","16":"A vintage metal wallet that carries your evening style into daylight."}
 const signature=n=>signatures[n]
-const unitPrice=n=>n===17?499:n===18?399:n===16?599:649
+// Live price and stock from the store API (see api97.js). Until it answers, the built-in defaults below apply.
+const live={}
+const unitPrice=n=>live[n]?live[n].price:n===17?499:n===18?399:n===16?599:649
 const price=n=>{const amount=unitPrice(n);return '<span class="price">'+'EGP '+amount+'</span>'}
 const label=n=>'Style '+String(n).padStart(2,'0')
 const pairDialog=document.getElementById('pair')
-const inStock=n=>Number(n)!==18
+const inStock=n=>live[n]?live[n].inStock:Number(n)!==18
 const eligible=data.filter(d=>inStock(d[0])&&![17,18].includes(d[0]))
 let picks=[]
 function duoHTML(){

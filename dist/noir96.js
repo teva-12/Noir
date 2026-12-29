@@ -232,6 +232,7 @@ function readDelivery(){
 readDelivery()
 function startCheckout(input){
  const lines={...input}
+ const checkoutId=newCheckoutId()
  const ids=Object.keys(lines).map(Number)
  if(!ids.length||ids.some(n=>!byId(n)||!inStock(n)||!Number.isSafeInteger(lines[n])||lines[n]<1))return
  const t=totals(lines),dialog=document.getElementById('checkout')
@@ -315,7 +316,7 @@ function startCheckout(input){
  link.addEventListener('click',()=>{step(2);forgetDelivery();notice.hidden=true})
  const clean=s=>s.trim().replace(/\s+/g,' ')
  form.oninput=e=>e.target.setCustomValidity('')
- form.onsubmit=e=>{
+ form.onsubmit=async e=>{
    e.preventDefault()
    for(const field of form.querySelectorAll('[required]')){
      if(!clean(field.value)){field.setCustomValidity('Please complete this field.');field.reportValidity();return}
@@ -323,14 +324,24 @@ function startCheckout(input){
    const values=Object.fromEntries([...new FormData(form)].map(([key,v])=>[key,clean(v)]))
    const phone=digits(values.phone).replace(/[()\s-]/g,'').replace(/^(?:\+20|0020|20)1/,'01')
    if(!/^01[0125]\d{8}$/.test(phone)){const field=form.elements.phone;field.setCustomValidity('Enter an Egyptian mobile number, e.g. 010 1234 5678.');field.reportValidity();return}
+   const submit=form.querySelector('button[type=submit]'),idle=submit.textContent
+   let problem=form.querySelector('.formError84')
+   if(!problem){problem=document.createElement('p');problem.className='formError84';problem.setAttribute('role','alert');problem.style.cssText='color:#b3261e;margin:.5rem 0';submit.before(problem)}
+   problem.textContent='';submit.disabled=true;submit.textContent='Placing your order…'
+   const placed=await noirApi.order({requestId:checkoutId,customer:values.customer,phone,governorate:values.region,area:values.area,street:values.street,notes:values.notes||'',payment:paymentCodes[values.payment],items:ids.map(n=>({design:n,quantity:lines[n]}))})
+   submit.disabled=false;submit.textContent=idle
+   if(!placed.ok&&!placed.offline){problem.textContent=placed.message;return}
+   // The server's totals win. If the store API is unreachable the order still goes to WhatsApp as before.
+   const sum=placed.ok?{subtotal:placed.data.subtotal,pairs:placed.data.pairs,saving:placed.data.duoSaving,fee:placed.data.deliveryFee,total:placed.data.total-placed.data.deliveryFee}:{...t,fee:deliveryFee}
+   const ref=placed.ok?placed.data.orderNumber:''
    syncPayment()
    const address=[values.customer,phone,values.region+' · '+values.area,values.street,values.notes?'Notes: '+values.notes:''].filter(Boolean).join('\n')
-   const message=['Hi NOIR! I’d like to order:','',...products.map((p,i)=>p+' — '+money(unitPrice(ids[i])*lines[ids[i]])),'','Subtotal: '+money(t.subtotal)]
-   if(t.pairs)message.push('Duo savings × '+t.pairs+': −'+money(t.saving))
-   message.push('Delivery: '+money(deliveryFee),'Order total: '+money(t.total+deliveryFee),'Estimated arrival if confirmed today: '+deliveryWindow(),'','Delivery details',address,'','Payment method: '+values.payment,values.payment===waysToPay[0]?'Please confirm availability and arrival date.':'Please confirm availability, arrival date and transfer details.')
+   const message=['Hi NOIR! I’d like to order:',...(ref?['Order ref: '+ref]:[]),'',...products.map((p,i)=>p+' — '+money(unitPrice(ids[i])*lines[ids[i]])),'','Subtotal: '+money(sum.subtotal)]
+   if(sum.pairs)message.push('Duo savings × '+sum.pairs+': −'+money(sum.saving))
+   message.push('Delivery: '+money(sum.fee),'Order total: '+money(sum.total+sum.fee),'Estimated arrival if confirmed today: '+deliveryWindow(),'','Delivery details',address,'','Payment method: '+values.payment,values.payment===waysToPay[0]?'Please confirm availability and arrival date.':'Please confirm availability, arrival date and transfer details.')
    if(!info.hidden)message.splice(-1,0,'Transfer to: '+transferNumber)
    link.href=contact(message.join('\n'))
-   review.querySelector('#addressPreview').textContent=address+'\n\nPayment method: '+values.payment+(info.hidden?'\nPay the courier when your order arrives.':'')
+   review.querySelector('#addressPreview').textContent=(ref?'Order ref: '+ref+'\n\n':'')+address+'\n\nPayment method: '+values.payment+(info.hidden?'\nPay the courier when your order arrives.':'')
    review.querySelector('#addressPreview').after(info)
    saveDelivery();step(1);form.hidden=true;review.hidden=false;dialog.scrollTop=0;review.querySelector('.ask').focus({preventScroll:true})
  }
@@ -372,11 +383,13 @@ const plate=([n,x,y,name])=>{
 }
 const signatures={17:"A slim card holder with the bold colours of a favourite mixtape.",18:"A pink jewellery case for her, inspired by a handwritten summer mixtape.","2":"A vintage metal wallet for a personal style as rich as deep indigo.","4":"A vintage metal wallet that lets your playful side peek through.","5":"A vintage metal wallet that brings a touch of golden moonlight to your style.","9":"A vintage metal wallet that echoes the quiet elegance of your style.","12":"A vintage metal wallet for those who find elegance in a single brushstroke.","15":"A vintage metal wallet for those who make scarlet their signature.","16":"A vintage metal wallet that carries your evening style into daylight."}
 const signature=n=>signatures[n]
-const unitPrice=n=>n===17?499:n===18?399:n===16?599:649
+// Live price and stock from the store API (see api97.js). Until it answers, the built-in defaults below apply.
+const live={}
+const unitPrice=n=>live[n]?live[n].price:n===17?499:n===18?399:n===16?599:649
 const price=n=>{const amount=unitPrice(n);return '<span class="price">'+'EGP '+amount+'</span>'}
 const label=n=>'Style '+String(n).padStart(2,'0')
 const pairDialog=document.getElementById('pair')
-const inStock=n=>Number(n)!==18
+const inStock=n=>live[n]?live[n].inStock:Number(n)!==18
 const eligible=data.filter(d=>inStock(d[0])&&![17,18].includes(d[0]))
 let picks=[]
 function duoHTML(){
@@ -732,6 +745,58 @@ if(requestedDesign){
  const match=data.find(d=>designSlug(d)===requestedDesign)
  if(match)window.addEventListener('DOMContentLoaded',()=>openWallet(match[0],false,history.state?.noirProduct===match[0]))
 }
+
+;
+/* api97.js */
+// Connects the storefront to the NOIR store API (/api/products, /api/orders).
+// Everything here is optional: when the API is not reachable (for example on plain static hosting)
+// the page keeps its built-in catalog and orders are sent through WhatsApp exactly as before.
+const paymentCodes={'Cash on delivery':'CashOnDelivery','InstaPay':'InstaPay','Vodafone Cash':'VodafoneCash'}
+
+function newCheckoutId(){
+ if(crypto.randomUUID)return crypto.randomUUID()
+ const b=crypto.getRandomValues(new Uint8Array(16))
+ b[6]=b[6]&15|64;b[8]=b[8]&63|128
+ const h=[...b].map(x=>x.toString(16).padStart(2,'0')).join('')
+ return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20)
+}
+
+const noirApi={
+ async products(){
+  try{
+   const response=await fetch('/api/products',{headers:{Accept:'application/json'}})
+   if(!response.ok||!(response.headers.get('content-type')||'').includes('json'))return null
+   return await response.json()
+  }catch{return null}
+ },
+ // { ok:true, data } when saved, { ok:false, message } when the shop refused it, { ok:false, offline:true } when there is no API.
+ async order(payload){
+  try{
+   const response=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(payload)})
+   const json=(response.headers.get('content-type')||'').includes('json')?await response.json().catch(()=>null):null
+   if(response.ok&&json)return {ok:true,data:json}
+   if(response.status===429)return {ok:false,message:'Too many attempts. Please wait a minute and try again.'}
+   if(response.status===400&&json?.error)return {ok:false,message:json.error}
+   return {ok:false,offline:true}
+  }catch{return {ok:false,offline:true}}
+ }
+}
+
+;(async()=>{
+ const list=await noirApi.products()
+ if(!Array.isArray(list))return
+ const known=new Map(list.map(p=>[p.design,p]))
+ let changed=false
+ for(const [n] of data){
+  const before=[unitPrice(n),inStock(n)]
+  const product=known.get(n)
+  live[n]=product?{price:product.price,inStock:product.inStock}:{price:unitPrice(n),inStock:false}
+  if(before[0]!==live[n].price||before[1]!==live[n].inStock)changed=true
+ }
+ if(!changed)return
+ for(const n of Object.keys(bag))if(!inStock(+n))delete bag[n]
+ render()
+})()
 
 ;
 /* structure88.js */

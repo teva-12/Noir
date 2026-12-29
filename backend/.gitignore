@@ -1,0 +1,5 @@
+appsettings.Production.json
+bin/
+obj/
+.vs/
+*.user

@@ -1,0 +1,66 @@
+using Microsoft.EntityFrameworkCore;
+using Noir.Application.Abstractions;
+using Noir.Domain.Entities;
+
+namespace Noir.Infrastructure.Persistence;
+
+public class NoirDbContext : DbContext, INoirDbContext
+{
+    public NoirDbContext(DbContextOptions<NoirDbContext> options) : base(options)
+    {
+    }
+
+    public DbSet<Product> Products => Set<Product>();
+    public DbSet<Order> Orders => Set<Order>();
+    public DbSet<OrderItem> OrderItems => Set<OrderItem>();
+    public DbSet<AdminUser> AdminUsers => Set<AdminUser>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<Product>(product =>
+        {
+            product.Property(p => p.Name).HasMaxLength(80).IsRequired();
+            product.Property(p => p.Category).HasConversion<string>().HasMaxLength(20);
+            product.Property(p => p.UnitPrice).HasPrecision(18, 2);
+            product.HasIndex(p => p.DesignNumber).IsUnique();
+            // A concurrent update must never push stock below zero, even if application code is wrong.
+            product.ToTable(t => t.HasCheckConstraint("CK_Products_Stock", "[StockQuantity] >= 0"));
+        });
+
+        modelBuilder.Entity<Order>(order =>
+        {
+            order.Property(o => o.OrderNumber).HasMaxLength(20).IsRequired();
+            order.HasIndex(o => o.OrderNumber).IsUnique();
+            order.HasIndex(o => o.RequestId).IsUnique();
+            order.HasIndex(o => o.CreatedAt);
+            order.Property(o => o.CustomerName).HasMaxLength(90).IsRequired();
+            order.Property(o => o.Phone).HasMaxLength(20).IsRequired();
+            order.Property(o => o.Governorate).HasMaxLength(40).IsRequired();
+            order.Property(o => o.Area).HasMaxLength(90).IsRequired();
+            order.Property(o => o.Street).HasMaxLength(240).IsRequired();
+            order.Property(o => o.Notes).HasMaxLength(180);
+            order.Property(o => o.PaymentMethod).HasConversion<string>().HasMaxLength(20);
+            order.Property(o => o.Status).HasConversion<string>().HasMaxLength(20);
+            order.Property(o => o.Subtotal).HasPrecision(18, 2);
+            order.Property(o => o.DuoSaving).HasPrecision(18, 2);
+            order.Property(o => o.DeliveryFee).HasPrecision(18, 2);
+            order.Property(o => o.Total).HasPrecision(18, 2);
+        });
+
+        modelBuilder.Entity<OrderItem>(item =>
+        {
+            item.Property(i => i.ProductName).HasMaxLength(80).IsRequired();
+            item.Property(i => i.UnitPrice).HasPrecision(18, 2);
+            item.Property(i => i.LineTotal).HasPrecision(18, 2);
+            item.HasOne(i => i.Order).WithMany(o => o.Items).HasForeignKey(i => i.OrderId).OnDelete(DeleteBehavior.Cascade);
+            item.HasOne(i => i.Product).WithMany().HasForeignKey(i => i.ProductId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<AdminUser>(admin =>
+        {
+            admin.Property(a => a.Email).HasMaxLength(200).IsRequired();
+            admin.Property(a => a.PasswordHash).HasMaxLength(300).IsRequired();
+            admin.HasIndex(a => a.Email).IsUnique();
+        });
+    }
+}

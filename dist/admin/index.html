@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>NOIR Admin</title>
+<style>
+:root{--bg:#f6f4f0;--card:#fff;--ink:#1b1b1b;--muted:#6b6b6b;--line:#e2ded7;--accent:#1b1b1b;--bad:#b3261e;--ok:#1f7a45}
+@media (prefers-color-scheme:dark){:root{--bg:#111;--card:#1a1a1a;--ink:#f1efe9;--muted:#9a9a9a;--line:#2c2c2c;--accent:#f1efe9;--bad:#ff8a80;--ok:#6fdc9a}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--card)}
+h1{font-size:18px;margin:0;letter-spacing:.2em}main{max-width:1000px;margin:0 auto;padding:20px 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+input,select,button{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+button{cursor:pointer}button.primary{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.tabs{display:flex;gap:8px;margin-bottom:16px}.tabs button[aria-pressed=true]{background:var(--accent);color:var(--bg)}
+.err{color:var(--bad);min-height:1.4em}.muted{color:var(--muted)}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.wrap{overflow-x:auto}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><h1>NOIR · ADMIN</h1><div class="row"><span id="who" class="muted"></span><button id="logout" hidden>Sign out</button></div></header>
+<main>
+ <section id="login" class="card" hidden style="max-width:380px;margin:40px auto">
+  <h2 style="margin-top:0">Sign in</h2>
+  <form id="loginForm" class="row" style="flex-direction:column;align-items:stretch">
+   <input name="email" type="email" placeholder="Email" autocomplete="username" required>
+   <input name="password" type="password" placeholder="Password" autocomplete="current-password" required>
+   <button class="primary" type="submit">Sign in</button>
+   <div id="loginError" class="err" role="alert"></div>
+  </form>
+ </section>
+ <section id="app" hidden>
+  <div class="tabs"><button data-tab="orders" aria-pressed="true">Orders</button><button data-tab="products" aria-pressed="false">Products &amp; stock</button></div>
+  <div id="notice" class="err" role="alert"></div>
+  <div id="orders" class="card">
+   <div class="row" style="margin-bottom:10px"><label>Status <select id="statusFilter"><option value="">All</option><option>Pending</option><option>Confirmed</option><option>Shipped</option><option>Delivered</option><option>Cancelled</option></select></label><button id="reload">Refresh</button></div>
+   <div class="wrap"><table><thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Where</th><th>Items</th><th>Total</th><th>Status</th></tr></thead><tbody id="orderRows"></tbody></table></div>
+  </div>
+  <div id="detail" class="card" hidden></div>
+  <div id="products" class="card" hidden>
+   <div class="wrap"><table><thead><tr><th>Style</th><th>Name</th><th>Price (EGP)</th><th>Stock</th><th>Active</th><th></th></tr></thead><tbody id="productRows"></tbody></table></div>
+  </div>
+ </section>
+</main>
+<script>
+const $=s=>document.querySelector(s)
+const money=x=>'EGP '+Number(x).toLocaleString('en-US')
+async function api(path,method='GET',body){
+ const options={method,headers:{Accept:'application/json'},credentials:'same-origin'}
+ if(method!=='GET'){options.headers['Content-Type']='application/json';options.headers['X-Requested-With']='noir-admin'}
+ if(body!==undefined)options.body=JSON.stringify(body)
+ const response=await fetch('/api/admin'+path,options)
+ const json=(response.headers.get('content-type')||'').includes('json')?await response.json().catch(()=>null):null
+ if(response.status===401&&path!=='/login'){showLogin();throw new Error('Please sign in again.')}
+ if(!response.ok)throw new Error(json?.error||'Request failed ('+response.status+')')
+ return json
+}
+function cell(tr,text,className){const td=document.createElement('td');td.textContent=text;if(className)td.className=className;tr.append(td);return td}
+function notice(text){$('#notice').textContent=text||''}
+function showLogin(){$('#login').hidden=false;$('#app').hidden=true;$('#logout').hidden=true;$('#who').textContent=''}
+function showApp(email){$('#login').hidden=true;$('#app').hidden=false;$('#logout').hidden=false;$('#who').textContent=email;loadOrders()}
+
+$('#loginForm').onsubmit=async e=>{
+ e.preventDefault();$('#loginError').textContent=''
+ const data=Object.fromEntries(new FormData(e.target))
+ try{const me=await api('/login','POST',data);e.target.reset();showApp(me.email)}
+ catch(err){$('#loginError').textContent=err.message}
+}
+$('#logout').onclick=async()=>{await api('/logout','POST').catch(()=>{});showLogin()}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b))
+ const orders=b.dataset.tab==='orders'
+ $('#orders').hidden=!orders;$('#products').hidden=orders;$('#detail').hidden=true;notice('')
+ orders?loadOrders():loadProducts()
+})
+$('#reload').onclick=loadOrders
+$('#statusFilter').onchange=loadOrders
+
+async function loadOrders(){
+ notice('')
+ try{
+  const status=$('#statusFilter').value
+  const orders=await api('/orders?pageSize=50'+(status?'&status='+status:''))
+  const body=$('#orderRows');body.replaceChildren()
+  for(const o of orders){
+   const tr=document.createElement('tr');tr.style.cursor='pointer';tr.onclick=()=>openOrder(o.orderNumber)
+   cell(tr,o.orderNumber);cell(tr,new Date(o.createdAt).toLocaleString());cell(tr,o.customer+' · '+o.phone)
+   cell(tr,o.governorate);cell(tr,o.itemCount);cell(tr,money(o.total));cell(tr,o.status);body.append(tr)
+  }
+  if(!orders.length){const tr=document.createElement('tr');cell(tr,'No orders yet.','muted').colSpan=7;body.append(tr)}
+ }catch(err){notice(err.message)}
+}
+async function openOrder(number){
+ try{
+  const o=await api('/orders/'+encodeURIComponent(number))
+  const box=$('#detail');box.replaceChildren();box.hidden=false
+  const title=document.createElement('h3');title.textContent=o.orderNumber+' · '+o.status;title.style.marginTop='0'
+  const info=document.createElement('p')
+  info.textContent=[o.customer,o.phone,o.governorate+' · '+o.area,o.street,o.notes?'Notes: '+o.notes:'','Payment: '+o.payment].filter(Boolean).join('\n')
+  info.style.whiteSpace='pre-line'
+  const items=document.createElement('table');
+  for(const i of o.items){const tr=document.createElement('tr');cell(tr,'Style '+String(i.design).padStart(2,'0')+' · '+i.name);cell(tr,i.quantity+' × '+money(i.unitPrice));cell(tr,money(i.lineTotal));items.append(tr)}
+  const sums=document.createElement('p');sums.textContent='Subtotal '+money(o.subtotal)+(o.duoSaving?' · Duo saving −'+money(o.duoSaving):'')+' · Delivery '+money(o.deliveryFee)+' · Total '+money(o.total)
+  const row=document.createElement('div');row.className='row'
+  const select=document.createElement('select');for(const s of ['Pending','Confirmed','Shipped','Delivered','Cancelled']){const op=document.createElement('option');op.textContent=s;op.selected=s===o.status;select.append(op)}
+  const save=document.createElement('button');save.className='primary';save.textContent='Update status'
+  save.onclick=async()=>{
+   if(select.value==='Cancelled'&&!confirm('Cancel this order and return its items to stock?'))return
+   try{await api('/orders/'+encodeURIComponent(o.orderNumber)+'/status','POST',{status:select.value});notice('');await loadOrders();await openOrder(o.orderNumber)}catch(err){notice(err.message)}
+  }
+  const close=document.createElement('button');close.textContent='Close';close.onclick=()=>box.hidden=true
+  row.append(select,save,close);box.append(title,info,items,sums,row);box.scrollIntoView({behavior:'smooth'})
+ }catch(err){notice(err.message)}
+}
+async function loadProducts(){
+ notice('')
+ try{
+  const products=await api('/products');const body=$('#productRows');body.replaceChildren()
+  for(const p of products){
+   const tr=document.createElement('tr');cell(tr,String(p.design).padStart(2,'0'));cell(tr,p.name)
+   const price=document.createElement('input');price.type='number';price.min='1';price.step='1';price.value=p.price;price.style.width='7em'
+   const stock=document.createElement('input');stock.type='number';stock.min='0';stock.step='1';stock.value=p.stock;stock.style.width='6em'
+   const active=document.createElement('input');active.type='checkbox';active.checked=p.isActive
+   const save=document.createElement('button');save.textContent='Save'
+   save.onclick=async()=>{
+    try{await api('/products/'+p.design,'PUT',{price:Number(price.value),stock:Number(stock.value),isActive:active.checked});notice('');save.textContent='Saved ✓';setTimeout(()=>save.textContent='Save',1500)}
+    catch(err){notice(err.message)}
+   }
+   for(const node of [price,stock,active,save]){const td=document.createElement('td');td.append(node);tr.append(td)}
+   body.append(tr)
+  }
+ }catch(err){notice(err.message)}
+}
+api('/me').then(me=>showApp(me.email)).catch(showLogin)
+</script>
+</body>
+</html>
