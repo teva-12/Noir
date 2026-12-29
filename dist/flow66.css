@@ -1,0 +1,26 @@
+@media (prefers-reduced-motion:no-preference){
+  :root{--glide:cubic-bezier(.2,.75,.25,1)}
+  @keyframes settleIn{from{opacity:0;translate:0 10px}to{opacity:1;translate:0 0}}
+  .intro>*{animation:settleIn .48s var(--glide) backwards}
+  .intro h1{animation-delay:45ms}
+  .intro p{animation-delay:90ms}
+  .intro .cta{animation-delay:135ms}
+  .controls{scroll-behavior:smooth}
+  .controls button{border-bottom-width:2px;transition:color .2s,border-color .22s}
+  .folds summary::after{content:'+';transition:rotate .25s var(--glide)}
+  .folds details[open] summary::after{content:'+';rotate:45deg}
+  @keyframes pickMark{from{scale:.65;opacity:.2}65%{scale:1.1}to{scale:1;opacity:1}}
+  .duoList button[aria-pressed=true]::after,.options button[aria-pressed=true]::after,
+  .grid .heart[aria-pressed=true] svg{animation:pickMark .28s var(--glide)}
+  .duoList button,.options button,#duoAdd,.heart,.step button,.departments img{transition:color .2s,background-color .2s,scale .18s var(--glide)}
+  .duoList button:active,.options button:active,.heart:active,#duoAdd:enabled:active,.step button:enabled:active{scale:.96}
+  .duoList button span{outline:2px solid transparent;outline-offset:3px;transition:outline-color .25s}
+  #checkout[open]{animation:reveal .27s var(--glide)}
+  #checkout[open]::backdrop{animation:veil .22s ease-out}
+  #confirmOrder:not([hidden]),#shippingForm:not([hidden]){animation:settleIn .23s var(--glide)}
+  @media(hover:hover){
+    .departments button:hover img{scale:1.045}
+    .navlist button span{transition:translate .22s var(--glide)}
+    .navlist button:hover span{translate:3px -3px}
+  }
+}

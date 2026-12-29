@@ -1,0 +1,20 @@
+html:not(.catalog) #collection :is(.sort,.controls,.homeLink),.catalog #app>:is(.lead,.departments,#duo,#structure,#find-noir,.inside,#story,.care),.catalog #collection .allDesigns,.catalog #collection:before{display:none!important}
+html:not(.catalog) #collection .row{justify-content:center;text-align:center}
+html:not(.catalog) #grid{grid-template-columns:repeat(2,minmax(0,1fr));max-width:820px;margin-inline:auto}
+#collection .allDesigns{display:flex;align-items:center;justify-content:center;gap:16px;margin:clamp(24px,3vw,38px) auto 0;width:fit-content;min-height:50px;padding:0 30px;background:#581d16;color:#fff5df;text-decoration:none;font-size:16px;font-weight:600;transition:background .25s}
+#collection .allDesigns:hover{background:#351813}
+.allDesigns svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.5;fill:none;transition:transform .25s}
+.allDesigns:hover svg{transform:translateX(4px)}
+.catalog #collection{padding-top:clamp(18px,3vw,44px);min-height:65vh}
+.catalog .homeLink{display:inline-flex;align-items:center;min-height:44px;color:#67291d;margin-bottom:14px;text-decoration:none;font-size:15px}
+.catalog .homeLink:hover{text-decoration:underline}
+html:not(.catalog) #app>.history{display:none!important}
+.catalog #collection .row{align-items:center;gap:10px 22px;flex-wrap:wrap}
+.catalog #shelf{margin-right:auto}
+.stock95{display:inline-flex;align-items:center;gap:8px;min-height:44px;font:600 14px var(--ui);cursor:pointer;white-space:nowrap}
+.stock95 input{appearance:auto;accent-color:#61201b;width:17px;height:17px;margin:0;cursor:pointer}
+#modal .eta95{display:flex;align-items:flex-start;gap:8px;font:500 13px/1.55 var(--ui);color:#5a3726;margin:0 0 16px}
+.eta95 svg{flex:none;width:19px;height:19px;stroke:currentColor;stroke-width:1.6;fill:none;stroke-linejoin:round}
+.eta95 b{color:#671f18}
+#checkout .continue95{display:flex;align-items:center;min-height:46px;margin:12px 0}
+@media(max-width:760px){.catalog #shelf{flex-basis:100%}.catalog #collection .row{gap:4px 12px}.catalog .sort{margin-left:auto}}

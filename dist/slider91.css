@@ -1,0 +1,13 @@
+html:not(.catalog) #grid{
+ display:flex;gap:var(--space);--space:clamp(10px,1.6vw,20px);--peek:clamp(24px,7.5%,56px);
+ overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;
+ scrollbar-width:none;user-select:none;-webkit-user-select:none
+}
+html:not(.catalog) #grid::-webkit-scrollbar{display:none}
+html:not(.catalog) #grid .item{flex:0 0 calc((100% - 2 * var(--space) - var(--peek))/2);scroll-snap-align:none;scroll-margin:0}
+html:not(.catalog) #grid img{-webkit-user-drag:none}
+html:not(.catalog) #grid :focus-visible{outline-offset:-3px}
+html:not(.catalog) #grid.dragging{scroll-snap-type:none}
+html:not(.catalog) #grid.dragging *{cursor:grabbing}
+html:not(.catalog) #grid .item:first-child{scroll-snap-align:none start}
+html:not(.catalog) #grid .item:last-child{scroll-snap-align:none end}

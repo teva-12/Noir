@@ -1,0 +1,43 @@
+.care{max-width:1400px;margin:auto;padding:30px 6% 44px}
+.care>div{display:grid;grid-template-columns:40% 1fr;gap:4%;padding:46px 0;border-bottom:1px solid #d4c4ad;scroll-margin-top:66px}
+.care>div:last-child{border:none}
+.care h2,#checkoutTitle,#checkout h3{font:400 clamp(30px,3.2vw,48px)/1.15 Playfair,Georgia,serif;letter-spacing:-.045em}
+.care p,.folds details>div,.care figure{font:16px/1.65 Arial,sans-serif;color:#563d31}
+.care figure{margin:0 0 18px}.care blockquote{margin:0}.care figcaption{font-size:14px;color:var(--wine)}
+.folds details{border-bottom:1px solid #d4c4ad}
+.folds summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;padding:17px 0;gap:14px;font:600 16px/1.42 Arial}
+.folds summary::-webkit-details-marker{display:none}
+.folds summary::after{content:'+';font:22px Georgia;color:var(--wine)}
+.folds details[open] summary::after{content:'−'}
+.folds details>div{padding-bottom:20px}
+.ask{display:inline-block;text-decoration:underline;text-underline-offset:4px;color:var(--wine);font:600 14px/1.65 Arial;margin:15px 0 4px}
+.productCare{border-top:1px solid #d4c4ad;margin-top:22px}
+.productCare summary,.productCare details>div{font-size:15px}
+.summary button.order,#checkout .order{width:100%;font-size:16px}
+#checkout{width:min(94vw,560px);max-height:92dvh;overscroll-behavior:contain}
+#checkout .paneltop{padding:14px 6%;position:sticky;top:0;background:#f6f0e4;z-index:1;border-bottom:1px solid #d4c4ad}
+#checkoutTitle{font-size:32px}
+#checkout .paneltop button{display:grid;place-items:center;width:42px;height:42px}
+#checkout svg{width:23px;height:23px}
+.checkoutBody{padding:20px 6% max(26px,env(safe-area-inset-bottom))}
+.receipt{padding:14px;background:#eee3d2}
+.receipt>div{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font:14px/1.5 Arial;padding:3px 0}
+.receipt b{white-space:nowrap;color:var(--wine)}
+.receipt>div:last-child{border-top:1px solid #cbb89c;margin-top:8px;padding-top:10px;font-size:16px}
+#checkout p{font:14px/1.5 Arial;color:#604838;margin:12px 0 18px;max-width:none}
+#checkout h3{font-size:24px;margin-bottom:14px}
+#checkout label{display:block;font:600 14px/1.4 Arial;margin-bottom:12px;min-width:0}
+#checkout input,#checkout textarea{width:100%;display:block;font:16px/1.4 Arial;background:#fffaf1;color:#301a16;border:1px solid #b8a690;border-radius:0;padding:10px;margin-top:4px;resize:vertical}
+#checkout :is(input,textarea):focus{outline:2px solid var(--wine);outline-offset:1px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#addressPreview{white-space:pre-line;overflow-wrap:anywhere;line-height:1.65}
+#checkout [hidden]{display:none}
+@media(max-width:760px){
+ .care{padding:10px 6% 20px}
+ .care>div{display:block;padding:30px 0}
+ .care h2{margin-bottom:14px}
+ #checkout{width:100%;max-width:none;max-height:96dvh;margin:auto 0 0}
+ .checkoutBody{padding:16px 5% max(20px,env(safe-area-inset-bottom))}
+ .receipt>div:last-child{font-size:15px}
+}
+.shipNote,.care .timing{color:#6d3827;font-size:14px;line-height:1.5;margin:10px 0 15px}.duoIntro small{font-size:13px;color:#e5cfae}.summary .dealHint{margin:0 0 10px}@media(max-height:640px){#bagBox .summary{position:static}}

@@ -1,0 +1,32 @@
+#drawer{width:min(80vw,430px);padding-inline:clamp(16px,5vw,30px);padding-bottom:max(24px,env(safe-area-inset-bottom));box-shadow:8px 0 38px #12070624}
+#drawer::backdrop,#bagBox::backdrop{
+ background:rgba(20,9,6,.38);
+ -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ #drawer::backdrop,#bagBox::backdrop{background:rgba(20,9,6,.64)}
+}
+#drawer .navlist button{min-height:50px;gap:8px}
+#drawer .saleLink small{white-space:nowrap;font-size:clamp(11px,3.2vw,13px);padding:6px 8px}
+#drawer .navlist button span{flex:none}
+#drawer .navlist{margin:clamp(16px,3vh,30px) 0}
+#drawer .paneltop{position:sticky;top:0;background:#281310;z-index:2}
+#drawer .more{margin-bottom:0}
+@media(max-width:350px){#drawer .navlist button{font-size:22px}#drawer .catLink{font-size:15px}}
+@media(max-height:680px){#drawer .navlist button{min-height:42px;padding:5px 0;font-size:24px}#drawer .more{margin-top:8px}}
+a[data-opening]{display:flex;align-items:center;justify-content:center;gap:10px;cursor:progress}
+a[data-opening]::before{content:"";display:inline-block;width:15px;height:15px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;flex:none}
+@media(prefers-reduced-motion:no-preference){
+ .drawer[open]{animation:enter .39s cubic-bezier(.2,.85,.22,1)}
+ .drawer[open].leaving{animation:enter .235s cubic-bezier(.22,.76,.27,1) reverse forwards}
+ .drawer[open]::backdrop{animation:veil .31s ease-out}
+ .drawer[open].leaving::backdrop{animation:veil .235s ease-out reverse forwards}
+ #modal[open],#pair[open]{animation:reveal .26s cubic-bezier(.2,.75,.23,1)}
+ #modal[open]::backdrop,#pair[open]::backdrop{animation:veil .22s ease-out}
+ a[data-opening]::before{animation:turn .76s linear infinite}
+ .quick,.direct,.order,.step button,.variants button,.navlist button{transition:background-color .18s,color .18s,transform .18s}
+ .quick:active,.direct:active,.order:active,.step button:active,.variants button:active{transform:scale(.975)}
+ @keyframes veil{from{opacity:0}to{opacity:1}}
+ @keyframes reveal{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+ @keyframes turn{to{transform:rotate(360deg)}}
+}

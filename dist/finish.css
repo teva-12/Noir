@@ -1,0 +1,20 @@
+.zoomBox{position:relative}
+.plate::after,.stage::after,.zoomBox::after{
+ content:"";position:absolute;inset:0;pointer-events:none;opacity:0;
+ background:linear-gradient(105deg,#ebdeca 30%,#faf2e5 48%,#ebdeca 66%) 100% 0/280% 100%;
+ transition:opacity .24s ease
+}
+.zoomBox::after{filter:brightness(.22)}
+.waiting::after{opacity:1;transition:none}
+@media(prefers-reduced-motion:no-preference){
+ header .logo{animation:wordmark .72s cubic-bezier(.22,.8,.28,1) both}
+ header .logo svg path{transform-box:fill-box;transform-origin:center;animation:glint .88s .08s ease-out both}
+ .waiting::after{animation:silk 1.45s linear infinite}
+ .strip button,.variants button{transition:opacity .24s,border-color .24s,box-shadow .24s}
+ .strip button[aria-pressed=false]{opacity:.72}
+ .strip button:hover{opacity:1}
+ @keyframes wordmark{from{opacity:.3;translate:0 4px;scale:.965}to{opacity:1;translate:0 0;scale:1}}
+ @keyframes glint{from{transform:rotate(-36deg) scale(.6);opacity:.45}to{transform:rotate(0) scale(1);opacity:1}}
+ @keyframes silk{to{background-position:0 0}}
+}
+.past .plate{width:100%;aspect-ratio:1;overflow:hidden}@media(prefers-reduced-motion:no-preference){.gallery.switching .slides{animation:changeDesign .32s ease-out}@keyframes changeDesign{from{opacity:.5}to{opacity:1}}}

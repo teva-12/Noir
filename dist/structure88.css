@@ -1,0 +1,22 @@
+#structure{scroll-margin-top:65px;text-align:center;padding:clamp(32px,4vw,64px) 0;background:radial-gradient(ellipse at center,#fffaf0,#f2e8d6 82%);border-block:1px solid #bca07d66;position:relative}
+#structure h2{font:400 clamp(36px,5vw,68px)/1.08 var(--display);letter-spacing:-.04em}
+.orbitTitle{display:flex;align-items:center;justify-content:center;gap:12px;color:#782e20;font:700 15px var(--ui);margin:12px auto 0;letter-spacing:.1em}
+.orbitTitle:after,.orbitTitle:before{content:'';width:54px;height:1px;background:#b79265}
+.orbitStage{width:min(100%,64svh,600px);margin:auto;position:relative;aspect-ratio:1;isolation:isolate;user-select:none;-webkit-user-select:none}
+.orbitStage canvas,.orbitStage svg{position:absolute;inset:0;width:100%;height:100%}
+.orbitStage canvas{cursor:grab;touch-action:none;-webkit-touch-callout:none}
+.orbitStage canvas:active{cursor:grabbing}
+.orbitStage svg{pointer-events:none;overflow:visible}
+.orbitStage:before{content:'';position:absolute;inset:87% 23% 3%;background:radial-gradient(ellipse,#48210830,transparent 68%);transform:scaleX(var(--shadowWidth,1));pointer-events:none}
+.orbitStage text{font:700 17px var(--ui);fill:#52261d;stroke:#f9f1e2;stroke-width:6;paint-order:stroke;stroke-linejoin:round}
+.orbitStage line{stroke:#8f6646;stroke-width:1.4}
+.orbitStage circle{fill:#823624}
+.orbitStage output{position:absolute;inset:47% 0 auto;font-size:14px;color:#664231;pointer-events:none}
+.orbitBar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px auto}
+.orbitBar button{border:1px solid #b69372;border-radius:28px;min-height:44px;padding:0 18px;font:650 13px var(--ui);color:#57251e}
+.orbitBar [aria-pressed=true]{color:#fff2d8;background:#512019;border-color:#512019}
+#structure p{font:500 14px/1.6 var(--ui);color:#684735;margin:0 auto;max-width:90%}
+#structure .orbitSpecs{font:600 clamp(12px,2vw,15px)/1.6 var(--ui);color:#361d18}
+#structure .orbitNote{font-size:12px;margin-top:4px}
+@media(max-width:520px){.orbitStage{width:96vw}.orbitBar button{padding:0 13px}.orbitStage text{font-size:19px}}
+.orbitStage svg path{fill:none;stroke:#986942;stroke-width:1;opacity:.78}

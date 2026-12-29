@@ -1,0 +1,21 @@
+.designBadge{display:inline-block;font:700 11px/1.25 var(--ui);letter-spacing:.055em;padding:6px 10px;border-radius:2px;white-space:nowrap}
+.topPick{background:#581a17;color:#ffe4b9}
+.newPiece{background:#263e35;color:#fff1d4}
+.item .designBadge{position:absolute;left:10px;top:10px;pointer-events:none}
+.details .designBadge{margin-bottom:12px}
+.details .shipNote,.mobileBuyBar .shipNote{text-align:center;grid-column:1/-1;font-size:13px;line-height:1.4}
+.productLinks{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap}
+.details .productLinks #saveWallet,.shareDesign{display:inline-flex;gap:6px;align-items:center;justify-content:center;width:auto;padding:0;margin:0;font:600 14px var(--ui);color:var(--wine);min-height:44px}
+.shareDesign:hover{text-decoration:underline}
+.duoStatus .comparison{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 12px}
+.comparison strong{font-size:18px}
+.comparison s{margin:0}
+.comparison b{font-size:13px}
+@media(max-width:760px){
+ .details .shipNote{display:none}
+ .mobileBuyBar .shipNote{margin:0;font-size:clamp(11px,3.2vw,13px)}
+ .item .designBadge{top:7px;left:6px;font-size:10px;letter-spacing:.02em;padding:5px 7px}
+ .productLinks{gap:0 12px}
+ .details .productLinks #saveWallet,.shareDesign{font-size:13px}
+}
+@media(max-width:520px){.duoBar .comparison{justify-content:center}}

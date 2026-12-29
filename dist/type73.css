@@ -1,0 +1,50 @@
+@font-face{font-family:"DM Serif Display";src:url(fonts/DMSerifDisplay.woff) format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:"DM Serif Display";src:url(fonts/DMSerifDisplay-Italic.woff) format("woff");font-style:italic;font-weight:400;font-display:swap}
+@font-face{font-family:"Playfair Display";src:url(fonts/Playfair-Semibold.woff) format("woff");font-weight:600;font-display:swap}
+@font-face{font-family:Manrope;src:url(fonts/Manrope.woff) format("woff");font-weight:200 800;font-display:swap}
+:root{--display:"DM Serif Display",Georgia,serif;--product:"Playfair Display",Georgia,serif;--ui:Manrope,Arial,sans-serif}
+body,.offer,button,input,textarea,select,.sort select,.navlist button span,.saleLink small,.storyLine,.sold,#pair .options small{font-family:var(--ui)}
+body{font-kerning:normal}
+h1,h2,h3,.navlist button,.options button,.duoIntro h2,.duoList button,.departments strong,.manifesto,.suggestions h3,.suggestions button,.care h2,#checkoutTitle,#checkout h3,.details .signature{
+ font-family:var(--display);font-weight:400;letter-spacing:-.022em;font-synthesis:none
+}
+h1,h2,h3,.manifesto{text-wrap:balance}
+.lead .intro h1{line-height:1.02;letter-spacing:-.032em}
+.intro h1 i,.manifesto em{font-style:italic;color:#f1cb95;letter-spacing:-.022em}
+.intro h1 i{padding-right:.08em}
+.tag,.index,.itemtype,#storyTitle{font-family:var(--ui);letter-spacing:.17em;font-weight:700}
+.intro p,.storyLine{letter-spacing:.005em;line-height:1.55}
+.navlist button{line-height:1.2;letter-spacing:-.023em}
+.navlist .saleLink{font-style:italic}
+.navlist .saleLink small{font-style:normal}
+.duoIntro h2,.row h2,.details h2,.suggestions h3,.care h2,.inside h2{line-height:1.15}
+.grid h3,.past h3,.duoList button,.suggestions button,.line h3,.options button{letter-spacing:-.028em;line-height:1.26}
+.details .signature{font-size:clamp(20px,1.65vw,24px);line-height:1.4;letter-spacing:-.015em}
+.price,.deal strong,.shotName,.care p,.folds details>div,.care figure,.folds summary,.ask,.receipt>div,#checkout p,#checkout label,#checkout input,#checkout textarea,#modal #mobileBuy,#mobileAdd,.added,.suggestions .price{font-family:var(--ui)}
+.price,.receipt,.summary,.deal strong,.step,.order{font-variant-numeric:lining-nums tabular-nums;letter-spacing:0}
+.itemtype{font-size:11px;letter-spacing:.14em;color:#704433}
+@media(min-width:1136px){.intro h1{font-size:clamp(80px,7.25vw,154px)}}
+@media(max-width:760px){
+ .lead .intro h1{font-size:clamp(29px,9.15vw,64px);margin:17px 0 13px;line-height:1.13}
+ .intro p{max-width:33ch}
+ .grid h3,.past h3{font-size:clamp(18px,4.9vw,23px)}
+ .itemtype{font-size:10px;letter-spacing:.11em}
+ .row h2{font-size:clamp(24px,6.8vw,40px)}
+ .row{gap:8px}
+ .departments strong{font-size:clamp(14px,3.9vw,21px)}
+ .details h2{font-size:32px}
+ .care h2{font-size:clamp(27px,7.8vw,37px)}
+ .manifesto{line-height:1.17}
+}
+.details .signature{font-family:var(--ui);font-weight:600;font-style:normal;font-size:18px;letter-spacing:0}
+.intro h1 i,.manifesto em,.navlist .saleLink{font-weight:400}
+.duoList button,.suggestions button,.options button{letter-spacing:-.02em}
+@media(min-width:761px) and (max-width:1135px){.lead .intro h1{font-size:7.3vw}}
+@media(max-width:760px){
+ .grid h3,.past h3{font-size:clamp(17px,4.7vw,23px)}
+ .navlist button{font-size:clamp(23px,6.6vw,32px)}
+ .suggestions button,.options button{font-size:clamp(13px,3.6vw,17px)}
+}
+
+.grid h3,.past h3,.details h2,.duoList button,.line h3,.suggestions button,.options button{font-family:var(--product);font-weight:600;letter-spacing:-.012em}
+.price,.deal strong,.quick,.order,.controls button{font-family:var(--ui);font-weight:700}

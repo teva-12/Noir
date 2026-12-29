@@ -1,0 +1,69 @@
+.findJump{display:inline-flex;align-items:center;min-height:44px;color:#f6d6a3;font:600 14px var(--ui);margin-left:22px}
+.findJump:hover,.findAgain:hover,.findBack:hover{text-decoration:underline;text-underline-offset:4px}
+#find-noir{scroll-margin-top:68px;background:radial-gradient(ellipse at 24% 30%,#752c29,transparent 54%),linear-gradient(115deg,#3c1112,#1a0e0b);padding:var(--sectionGap) var(--gutter);color:#fff2dc;border-block:1px solid #aa8255}
+.findWrap{max-width:1250px;margin:auto;display:grid;grid-template-columns:42fr 58fr;align-items:center;gap:5%}
+.findIntro{text-align:center}
+.findIntro h2{font:400 clamp(38px,4.2vw,68px)/1.1 var(--display);letter-spacing:-.035em}
+.findIntro em{color:#efc48a}
+.findIntro p{font:400 15px/1.5 var(--ui);color:#f2dbc1;margin:12px auto 0;max-width:32ch}
+.noirDeck{width:114px;aspect-ratio:8/11;position:relative;margin:10px auto 38px;color:#f2cd91}
+.noirDeck i,.noirDeck svg{position:absolute;inset:0;width:100%;height:100%;border-radius:7%;border:1px solid #d4ab79;box-shadow:0 10px 22px #10040480;background:linear-gradient(145deg,#31423a,#0f201d);transform-origin:50% 93%;rotate:-23deg;transition:rotate .5s}
+.noirDeck i{outline:1px solid #b78f5a;outline-offset:-7px}
+.noirDeck i+i{rotate:23deg;background:linear-gradient(155deg,#6b301b,#381510)}
+.noirDeck svg{rotate:-3deg;background:linear-gradient(140deg,#361920,#160e11);stroke:currentColor;stroke-width:1.25;fill:none}
+[data-step="1"] .noirDeck svg{rotate:5deg}
+[data-step="2"] .noirDeck i{rotate:-31deg}
+[data-step="2"] .noirDeck i+i{rotate:31deg}
+[data-step="3"] .noirDeck svg{rotate:0deg}
+.findPanel{background:linear-gradient(145deg,#fff8e9,#f0dfc7);color:#391917;border:1px solid #dfb982;padding:clamp(28px,3.5vw,54px);box-shadow:0 18px 50px #17050745;outline:1px solid #ab805570;outline-offset:-8px;min-width:0}
+.findEyebrow{font:700 11px/1.5 var(--ui);letter-spacing:.16em;text-transform:uppercase;color:#834730;display:flex;align-items:center;justify-content:space-between}
+.findEyebrow span{display:flex;gap:5px}
+.findEyebrow i{width:clamp(16px,2.5vw,40px);height:3px;background:#d8c3a7}
+.findEyebrow i.lit{background:#792320}
+.findPanel h3{font:400 clamp(28px,2.7vw,44px)/1.15 var(--display);margin:15px 0 24px;outline:none;letter-spacing:-.025em}
+.findChoices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.findPanel button{font:600 14px/1.35 var(--ui);color:inherit}
+.findChoices button{border:1px solid #c9ad8a;background:#ffffff42;min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:10px;transition:background .2s,color .2s}
+.findChoices svg{width:23px;height:23px;color:#86322b;stroke-linejoin:round}
+.findSwatch{display:flex}
+.findSwatch:before,.findSwatch:after{content:'';width:26px;height:26px;border-radius:50%;background:var(--a);border:1px solid #fdf3df;box-shadow:0 1px 4px #421a1240}
+.findSwatch:after{background:var(--b);margin-left:-6px}
+.findBack,.findAgain{min-height:42px;margin-top:8px}
+.findBack:disabled{visibility:hidden}
+.findPanel .findShop,.findChoices button:active{background:#551915;color:#fff2dd}
+.findPanel .findShop{padding:15px 22px;margin-right:18px}
+.findPiece{display:flex;align-items:center;margin-bottom:18px;gap:20px}
+.findPiece button{width:35%;flex:none}
+.findPiece img{width:100%;aspect-ratio:1;display:block}
+.findPiece strong{font:600 21px/1.2 var(--product)}
+.findPiece span{display:block;margin:6px 0;font-weight:700;color:#752623}
+.findPiece p{font:400 14px/1.5 var(--ui)}
+@media(hover:hover){.findChoices button:hover{background:#5d1e19;color:#ffedce}.findChoices button:hover svg{color:#fad69e}.findShop:hover{background:#782720}}
+@media(prefers-reduced-motion:no-preference){
+ .findStep,.findReveal{animation:noirDeal .38s ease-out}
+ .findReveal img{animation:noirDeal .55s ease-out}
+ @keyframes noirDeal{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+}
+@media(max-width:1000px){.findJump{margin-left:0;display:flex;width:fit-content;margin-top:6px}}
+@media(max-width:760px){
+ .findJump{margin:4px auto 0}
+ .findWrap{display:block}
+ .findIntro{margin-bottom:22px}
+ .noirDeck{width:56px;margin:0 auto 17px}
+ .findIntro h2{font-size:37px}
+ .findIntro p{margin-top:7px;font-size:14px;max-width:none}
+ .findPanel{padding:26px 20px 15px}
+ .findPanel h3{font-size:27px;margin:12px 0 18px}
+ .findChoices{gap:8px}
+ .findChoices button{min-height:94px;padding:8px 5px;font-size:13px}
+ .findPiece{gap:12px;display:grid;grid-template-columns:36% 1fr}
+ .findPiece button{width:100%}
+ .findPiece>div{display:contents}
+ .findPiece button{grid-row:1/3}
+ .findPiece p{grid-column:1/-1}
+ .findPiece strong{align-self:end}
+ .findPiece span{align-self:start;margin:0}
+ .findPanel .findShop{width:100%}
+ .findAgain{width:100%;margin-top:2px}
+}
+@media(prefers-reduced-motion:reduce){.noirDeck *{transition:none}}
