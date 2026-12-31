@@ -79,7 +79,7 @@ public class AdminServiceTests : IDisposable
         var admin = Admin(context);
 
         await Assert.ThrowsAsync<StoreException>(() => admin.UpdateStatusAsync(number, OrderStatus.Pending));
-        await Assert.ThrowsAsync<StoreException>(() => admin.UpdateStatusAsync("NR-DOESNOTEXIST", OrderStatus.Confirmed));
+        await Assert.ThrowsAsync<StoreException>(() => admin.UpdateStatusAsync("RZ-DOESNOTEXIST", OrderStatus.Confirmed));
     }
 
     [Fact]
@@ -104,7 +104,7 @@ public class AdminServiceTests : IDisposable
     {
         using var context = _db.NewContext();
 
-        Assert.Null(await Admin(context).GetOrderAsync("NR-NOPE"));
+        Assert.Null(await Admin(context).GetOrderAsync("RZ-NOPE"));
     }
 
     [Fact]

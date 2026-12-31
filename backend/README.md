@@ -1,12 +1,12 @@
-# NOIR store API
+# RΛZZMN store API
 
-.NET 10 backend for the NOIR storefront in `/dist`. It follows the same layers as EasyShop
+.NET 10 backend for the RΛZZMN storefront in `/dist`. It follows the same layers as EasyShop
 (Domain, Application, Infrastructure, API) and serves the storefront itself, so the page and the API share one origin.
 
 | Part | What it does |
 | --- | --- |
 | `GET /api/products` | Live prices and stock. The storefront uses them when the API answers. |
-| `POST /api/orders` | Guest checkout. Validates the details, recomputes prices and the Duo discount, takes stock and returns an order number (`NR-XXXXXXXXXX`). |
+| `POST /api/orders` | Guest checkout. Validates the details, recomputes prices and the Duo discount, takes stock and returns an order number (`RZ-XXXXXXXXXX`). |
 | `/admin/` | Admin page: orders (change status, cancel restores stock), prices and stock. |
 | `/api/admin/*` | JSON API behind the admin page (cookie sign-in, rate limit, 5-failure lockout, CSRF header). |
 

@@ -7,7 +7,7 @@ public class OrderNumberGeneratorTests
     [Fact]
     public void Numbers_have_the_expected_shape()
     {
-        Assert.Matches("^NR-[2-9A-HJKMNP-Z]{10}$", OrderNumberGenerator.Next());
+        Assert.Matches("^RZ-[2-9A-HJKMNP-Z]{10}$", OrderNumberGenerator.Next());
     }
 
     [Fact]

@@ -24,7 +24,7 @@
  <path fill="currentColor" d="M80 80Q82 104 101 106Q82 108 80 132Q78 108 59 106Q78 104 80 80"/>
  <path d="M62 32h36M62 181h36M80 25v14M80 174v14"/>
  </svg></div>
- <h2 id="findTitle">Find Your <em>NOIR</em></h2>
+ <h2 id="findTitle">Find Your <em>RΛZZMN</em></h2>
  <p>Three questions. One wallet that feels like you.</p></div>
  <div class="findPanel"></div></div>`
  const panel=host.querySelector('.findPanel')

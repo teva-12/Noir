@@ -15,22 +15,22 @@ const transferNumber='01067450800'
 const governorates=['Alexandria','Aswan','Asyut','Beheira','Beni Suef','Cairo','Dakahlia','Damietta','Faiyum','Gharbia','Giza','Ismailia','Kafr El Sheikh','Luxor','Matrouh','Minya','Monufia','New Valley','North Sinai','Port Said','Qalyubia','Qena','Red Sea','Sharqia','Sohag','South Sinai','Suez']
 const payShort=waysToPay.join(' · ')
 const payDetails='Pay in cash on delivery or choose InstaPay or Vodafone Cash. We’ll confirm transfer details on WhatsApp before you pay.'
-const paymentChat=contact('Hi NOIR! Which payment methods can I use for my order?')
+const paymentChat=contact('Hi RΛZZMN! Which payment methods can I use for my order?')
 const reviewLink=contact([
- 'Hi NOIR! I received my order and would like to share a review.',
+ 'Hi RΛZZMN! I received my order and would like to share a review.',
  '', 'Design: ', 'My experience: ', '',
- 'May NOIR publish my review? Yes / No',
+ 'May RΛZZMN publish my review? Yes / No',
  'Public display name (optional): '
 ].join('\n'))
 function footerHTML(){
  return `<footer class="siteFoot">
  <div class="footIdentity">${logo}<p>Art in your pocket.</p></div>
- <div><h3>Explore</h3><a href="?collection=all">The Collection</a><a href="#duo">Build Your Duo</a><a href="#find-noir">Find Your NOIR</a><a href="#story">Our Story</a></div>
+ <div><h3>Explore</h3><a href="?collection=all">The Collection</a><a href="#duo">Build Your Duo</a><a href="#find-noir">Find Your RΛZZMN</a><a href="#story">Our Story</a></div>
  <div><h3>Customer care</h3><a href="#shipping" onclick="showPolicy(0)">Shipping &amp; delivery</a><a href="#shipping" onclick="showPolicy(1)">Returns &amp; exchanges</a><a href="#faq">FAQ</a></div>
  <div><h3>Connect</h3><a target="_blank" rel="noopener" href="https://wa.me/201067450800">WhatsApp${outArrow}</a>
  ${instagramHandle?`<a target="_blank" rel="noopener" href="https://www.instagram.com/${instagramHandle}/">Instagram${outArrow}</a>`:''}
  <a target="_blank" rel="noopener" href="${reviewLink}">Leave a review${outArrow}</a></div>
- <div class="footEnd"><span>© ${new Date().getFullYear()} NOIR</span><a href="#top">Back to top ↑</a></div></footer>`
+ <div class="footEnd"><span>© ${new Date().getFullYear()} RΛZZMN</span><a href="#top">Back to top ↑</a></div></footer>`
 }
 window.addEventListener('DOMContentLoaded',()=>{if(location.hash==='#returns'){showPolicy(1);document.getElementById('shipping').scrollIntoView()}})
 function showPolicy(index){
@@ -42,7 +42,7 @@ function careHTML(){
  <div id="shipping"><div><h2>Shipping &amp; Returns</h2><p class="timing">EGP 100 per order · 2–5 days</p></div><div class="folds">
  ${fold('Delivery &amp; fees',delivery)}
  ${fold('Returns &amp; exchanges',returns)}
- <a class="ask" href="${contact('Hi NOIR, could you confirm delivery fees, timing and return terms for my area?')}" target="_blank" rel="noopener">Ask about delivery or returns${outArrow}</a></div></div>
+ <a class="ask" href="${contact('Hi RΛZZMN, could you confirm delivery fees, timing and return terms for my area?')}" target="_blank" rel="noopener">Ask about delivery or returns${outArrow}</a></div></div>
  <div id="faq"><h2>FAQ</h2><div class="folds">
  ${fold('How do I place an order?', 'Choose Buy now for one design or add pieces to your bag and choose Checkout. Enter your delivery details, review the order, then tap Send in WhatsApp. We’ll reply to confirm stock, shipping and the final total.')}
  ${fold('How does Build Your Duo work?', 'Two different metal wallet designs cost EGP 1,099 together. Save EGP 199 on two EGP 649 wallets, or EGP 149 when one is After Hours. The bag applies the offer automatically. Card holders and jewellery cases are excluded.')}
@@ -57,7 +57,7 @@ function infoHTML(n){
  const use=wallet?'Lift the side clasp. Slide your cards under one clip and folded notes under the other. Press the edges together gently to close.':n===17?'Slide cards into the top. Use the bottom lever to fan them out, take the card you need and slide the rest back in.':'Lift the front clasp, place small pieces of jewellery inside, then close the lid gently.'
  const finish=wallet?'Metal case with a raised silver-tone rim and glossy epoxy artwork.':n===17?'Black finish with a red cassette design.':'Pink finish with a cassette print and front clasp.'
  const spec=wallet&&n!==16?'Approx. 6 × 10.3 × 2.1 cm (width × height × depth), based on the catalogue.':''
- const ask='Hi NOIR, could you confirm the material and exact measurements of '+byId(n)[3]+'?'
+ const ask='Hi RΛZZMN, could you confirm the material and exact measurements of '+byId(n)[3]+'?'
  return `<div class="folds productCare">${fold('Materials &amp; dimensions',finish+(spec?'<br>'+spec:'')+`<br><a class="ask" target="_blank" rel="noopener" href="${contact(ask)}">Confirm material &amp; size${outArrow}</a>`)}
  ${fold('How to use &amp; care',use+' Wipe with a soft, dry cloth. Avoid abrasive cleaners.')}
  ${fold('Shipping &amp; returns',delivery+'<br><br>'+returns)}</div>`
@@ -75,7 +75,7 @@ function deliveryWindow(now=new Date()){
  return format.format(a)+' – '+format.format(b)
 }
 function stockRequest(n){
- const text='Hi NOIR! Please notify me on WhatsApp when '+byId(n)[3]+' ('+label(n)+') is back in stock.'
+ const text='Hi RΛZZMN! Please notify me on WhatsApp when '+byId(n)[3]+' ('+label(n)+') is back in stock.'
  return `<div class="sold" role="status">Out of stock</div><a class="direct notify84" target="_blank" rel="noopener noreferrer" href="${contact(text)}">Notify me on WhatsApp${outArrow}</a><small class="restock84">Send the message to request a restock alert.</small>`
 }
 const draftKey='noir.delivery.84'
@@ -118,7 +118,7 @@ function startCheckout(input){
  <label>City / area<input name="area" autocomplete="address-level2" dir="auto" maxlength="90" required></label></div>
  <label>Delivery address<textarea rows="2" name="street" dir="auto" autocomplete="street-address" placeholder="Street, building, floor and apartment" maxlength="240" required></textarea></label>
  <label>Payment method<select aria-label="Payment method" name="payment" required><option value="" disabled selected>Choose a payment method</option>${waysToPay.map(method=>`<option>${method}</option>`).join('')}</select></label>
- <aside class="transferInfo" hidden aria-live="polite"><strong></strong><div><b dir="ltr">${transferNumber}</b><button type="button">Copy number</button></div><small>Wait for NOIR to confirm your order on WhatsApp before transferring.</small></aside>
+ <aside class="transferInfo" hidden aria-live="polite"><strong></strong><div><b dir="ltr">${transferNumber}</b><button type="button">Copy number</button></div><small>Wait for RΛZZMN to confirm your order on WhatsApp before transferring.</small></aside>
  <label>Order notes (optional)<input name="notes" dir="auto" maxlength="180" placeholder="Landmark or delivery instructions"></label>
  <button class="order" type="submit">Review order →</button></form>
  <section id="confirmOrder" hidden><h3>Delivery details</h3><div id="addressPreview" dir="auto"></div>
@@ -203,7 +203,7 @@ function startCheckout(input){
    const ref=placed.ok?placed.data.orderNumber:''
    syncPayment()
    const address=[values.customer,phone,values.region+' · '+values.area,values.street,values.notes?'Notes: '+values.notes:''].filter(Boolean).join('\n')
-   const message=['Hi NOIR! I’d like to order:',...(ref?['Order ref: '+ref]:[]),'',...products.map((p,i)=>p+' — '+money(unitPrice(ids[i])*lines[ids[i]])),'','Subtotal: '+money(sum.subtotal)]
+   const message=['Hi RΛZZMN! I’d like to order:',...(ref?['Order ref: '+ref]:[]),'',...products.map((p,i)=>p+' — '+money(unitPrice(ids[i])*lines[ids[i]])),'','Subtotal: '+money(sum.subtotal)]
    if(sum.pairs)message.push('Duo savings × '+sum.pairs+': −'+money(sum.saving))
    message.push('Delivery: '+money(sum.fee),'Order total: '+money(sum.total+sum.fee),'Estimated arrival if confirmed today: '+deliveryWindow(),'','Delivery details',address,'','Payment method: '+values.payment,values.payment===waysToPay[0]?'Please confirm availability and arrival date.':'Please confirm availability, arrival date and transfer details.')
    if(!info.hidden)message.splice(-1,0,'Transfer to: '+transferNumber)

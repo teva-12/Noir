@@ -51,7 +51,7 @@ public class ApiTests : IClassFixture<NoirFactory>
         var admin = await client.GetAsync("/admin/");
 
         Assert.Equal(HttpStatusCode.OK, home.StatusCode);
-        Assert.Contains("NOIR", await home.Content.ReadAsStringAsync());
+        Assert.Contains("RΛZZMN", await home.Content.ReadAsStringAsync());
         Assert.Equal(HttpStatusCode.OK, health.StatusCode);
         Assert.Equal(HttpStatusCode.OK, admin.StatusCode);
     }
@@ -134,7 +134,7 @@ public class ApiTests : IClassFixture<NoirFactory>
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var confirmation = await response.Content.ReadFromJsonAsync<JsonElement>();
-        Assert.Matches("^NR-[2-9A-HJKMNP-Z]{10}$", confirmation.GetProperty("orderNumber").GetString()!);
+        Assert.Matches("^RZ-[2-9A-HJKMNP-Z]{10}$", confirmation.GetProperty("orderNumber").GetString()!);
         Assert.Equal(699m, confirmation.GetProperty("total").GetDecimal());
 
         var products = await client.GetFromJsonAsync<JsonElement>("/api/products");
@@ -206,7 +206,7 @@ public class ApiTests : IClassFixture<NoirFactory>
     {
         var client = await SignedInAdmin();
 
-        var response = await client.PostAsJsonAsync("/api/admin/orders/NR-NOPE/status", new { status = "Teleported" });
+        var response = await client.PostAsJsonAsync("/api/admin/orders/RZ-NOPE/status", new { status = "Teleported" });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }

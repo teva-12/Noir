@@ -51,7 +51,7 @@ public class OrderService
 
         if (openOrders >= MaxOpenOrdersPerPhone)
         {
-            throw new StoreException("You already have several orders waiting for confirmation. Please wait for NOIR to confirm them on WhatsApp.");
+            throw new StoreException("You already have several orders waiting for confirmation. Please wait for RΛZZMN to confirm them on WhatsApp.");
         }
 
         var designs = request.Items.Select(i => i.Design).ToList();

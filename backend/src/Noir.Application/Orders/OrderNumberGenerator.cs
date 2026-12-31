@@ -2,10 +2,10 @@ using System.Security.Cryptography;
 
 namespace Noir.Application.Orders;
 
-// Builds the public order reference (for example NR-7K3M9XQ2PD). Random, so it cannot be guessed from another one.
+// Builds the public order reference (for example RZ-7K3M9XQ2PD). Random, so it cannot be guessed from another one.
 public static class OrderNumberGenerator
 {
-    private const string Prefix = "NR-";
+    private const string Prefix = "RZ-";
     private const int RandomLength = 10;
 
     // No 0, 1, I, L, O so a number read out over the phone is not misheard.

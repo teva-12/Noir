@@ -906,3 +906,15 @@ html:not(.catalog) #grid.dragging{scroll-snap-type:none}
 html:not(.catalog) #grid.dragging *{cursor:grabbing}
 html:not(.catalog) #grid .item:first-child{scroll-snap-align:none start}
 html:not(.catalog) #grid .item:last-child{scroll-snap-align:none end}
+
+/* brand98.css */
+/* RAZZMN wordmark: replaces the old text logo in the header, drawer and footer. */
+.logo{display:inline-flex;align-items:center;font-size:0;line-height:0;letter-spacing:0}
+.logo svg.wordmark98{display:block;width:auto;height:19px;margin:0}
+.logo svg.wordmark98 .letters{fill:currentColor}
+.logo svg.wordmark98 .star{fill:#dfb77e}
+header .logo svg.wordmark98 path{animation:none}
+header .logo svg.wordmark98 .star{transform-box:fill-box;transform-origin:center;animation:glint .88s .08s ease-out both}
+#drawer .logo svg.wordmark98{height:17px}
+.siteFoot .logo svg.wordmark98{height:21px}
+@media(max-width:760px){.logo svg.wordmark98{height:15px}#drawer .logo svg.wordmark98{height:15px}.siteFoot .logo svg.wordmark98{height:18px}}

@@ -37,7 +37,7 @@ public class OrderServiceTests : IDisposable
     {
         var result = await Place(Request(items: new[] { (15, 1), (5, 1) }));
 
-        Assert.Matches("^NR-[2-9A-HJKMNP-Z]{10}$", result.OrderNumber);
+        Assert.Matches("^RZ-[2-9A-HJKMNP-Z]{10}$", result.OrderNumber);
         Assert.Equal(1298m, result.Subtotal);
         Assert.Equal(199m, result.DuoSaving);
         Assert.Equal(100m, result.DeliveryFee);

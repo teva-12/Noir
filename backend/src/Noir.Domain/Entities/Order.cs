@@ -4,7 +4,7 @@ public class Order
 {
     public int Id { get; set; }
 
-    // Public reference shown to the customer (NR-XXXXXXXXXX). Random, so it reveals nothing about order volume.
+    // Public reference shown to the customer (RZ-XXXXXXXXXX). Random, so it reveals nothing about order volume.
     public string OrderNumber { get; set; } = string.Empty;
 
     // Chosen by the browser for one checkout. Lets the customer correct their details without creating a second order.

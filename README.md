@@ -1,4 +1,4 @@
-# NOIR | Release 97
+# RΛZZMN | Release 97
 
 This is a static storefront. Orders are handed off to WhatsApp. An optional .NET backend in `backend/` (see `backend/README.md`) adds live stock, saved orders and an admin page; without it the storefront works exactly as before.
 
