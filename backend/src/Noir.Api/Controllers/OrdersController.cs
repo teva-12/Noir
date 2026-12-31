@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.EntityFrameworkCore;
 using Noir.Application;
 using Noir.Application.Orders;
 
@@ -32,6 +33,11 @@ public class OrdersController : ControllerBase
         catch (StoreException ex)
         {
             return BadRequest(new { error = ex.Message });
+        }
+        catch (DbUpdateException)
+        {
+            // Two requests with the same checkout reference arrived together (a double tap). The first one won.
+            return Conflict(new { error = "Your order is already being processed. Please wait a moment and try again." });
         }
     }
 }

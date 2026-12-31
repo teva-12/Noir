@@ -22,9 +22,17 @@ public static class DatabaseSeeder
     };
 
     public static async Task SeedAsync(
-        NoirDbContext db, IPasswordHasher hasher, string? adminEmail, string? adminPassword, ILogger logger)
+        NoirDbContext db, IPasswordHasher hasher, string? adminEmail, string? adminPassword, ILogger logger,
+        bool useMigrations = true)
     {
-        await db.Database.MigrateAsync();
+        if (useMigrations)
+        {
+            await db.Database.MigrateAsync();
+        }
+        else
+        {
+            await db.Database.EnsureCreatedAsync();
+        }
 
         // Only fills an empty table, so prices and stock edited in the admin page are never overwritten.
         if (!await db.Products.AnyAsync())

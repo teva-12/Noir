@@ -15,6 +15,11 @@ using Noir.Infrastructure.Security;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Nothing in this API needs a large body: an order is a few hundred bytes.
+const long MaxRequestBytes = 65_536;
+builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = MaxRequestBytes);
+builder.Services.Configure<IISServerOptions>(options => options.MaxRequestBodySize = MaxRequestBytes);
+
 builder.Services.AddControllers()
     .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()))
     .ConfigureApiBehaviorOptions(options =>
@@ -77,7 +82,11 @@ builder.Services.AddRateLimiter(options =>
             _ => new FixedWindowRateLimiterOptions { PermitLimit = limit, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 });
 
     options.AddPolicy(AdminController.LoginRateLimitPolicy, context => PerIp(context, 10));
-    options.AddPolicy(OrdersController.RateLimitPolicy, context => PerIp(context, 20));
+    // Orders reserve stock, so they get a tighter limit than reads: 8 per 10 minutes per address.
+    options.AddPolicy(OrdersController.RateLimitPolicy, context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions { PermitLimit = 8, Window = TimeSpan.FromMinutes(10), QueueLimit = 0 }));
 });
 
 var app = builder.Build();
@@ -124,7 +133,8 @@ using (var scope = app.Services.CreateScope())
     var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
 
     await DatabaseSeeder.SeedAsync(
-        db, hasher, app.Configuration["Admin:Email"], app.Configuration["Admin:Password"], logger);
+        db, hasher, app.Configuration["Admin:Email"], app.Configuration["Admin:Password"], logger,
+        app.Configuration.GetValue("Database:UseMigrations", true));
 }
 
 app.Run();

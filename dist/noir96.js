@@ -256,7 +256,7 @@ function startCheckout(input){
  <button class="order" type="submit">Review order →</button></form>
  <section id="confirmOrder" hidden><h3>Delivery details</h3><div id="addressPreview" dir="auto"></div>
  <button class="ask" type="button">Edit details</button>
- <p>WhatsApp will open with your order and delivery details. Tap Send there to place your request. No payment is taken here.</p>
+ <p>WhatsApp will open with your order and delivery details. Tap Send there to place your request. No payment is taken here. Your details are used only to process and deliver your order.</p>
  <a class="order" target="_blank" rel="noopener noreferrer">Continue to WhatsApp${outArrow}</a><button type="button" class="direct continue95">Continue shopping</button></section></div>`
  const form=dialog.querySelector('form'),review=dialog.querySelector('#confirmOrder'),link=review.querySelector('a')
  const info=form.querySelector('.transferInfo'),payment=form.elements.payment

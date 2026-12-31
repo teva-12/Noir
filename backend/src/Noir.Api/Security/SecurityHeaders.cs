@@ -11,6 +11,13 @@ public static class SecurityHeaders
         {
             var headers = context.Response.Headers;
             headers["X-Content-Type-Options"] = "nosniff";
+
+            // Orders and customer details must never be kept by a browser cache or a shared proxy.
+            if (context.Request.Path.StartsWithSegments("/api/admin"))
+            {
+                headers["Cache-Control"] = "no-store";
+            }
+
             headers["X-Frame-Options"] = "DENY";
             headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
             headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), payment=()";

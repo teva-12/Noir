@@ -10,6 +10,9 @@ public class OrderService
     // Upper bound for one line. Keeps a single request from reserving absurd amounts of stock.
     public const int MaxQuantityPerItem = 99;
 
+    // Orders reserve stock before anyone confirms them, so one phone number may hold only a few at a time.
+    public const int MaxOpenOrdersPerPhone = 3;
+
     private readonly INoirDbContext _db;
 
     public OrderService(INoirDbContext db)
@@ -36,6 +39,19 @@ public class OrderService
         if (request.Items.GroupBy(i => i.Design).Any(group => group.Count() > 1))
         {
             throw new StoreException("Each design can appear only once in an order.");
+        }
+
+        var since = DateTime.UtcNow.AddHours(-24);
+        int openOrders = await _db.Orders.CountAsync(
+            o => o.Phone == phone
+                && o.Status == OrderStatus.Pending
+                && o.CreatedAt >= since
+                && o.RequestId != request.RequestId,
+            cancellationToken);
+
+        if (openOrders >= MaxOpenOrdersPerPhone)
+        {
+            throw new StoreException("You already have several orders waiting for confirmation. Please wait for NOIR to confirm them on WhatsApp.");
         }
 
         var designs = request.Items.Select(i => i.Design).ToList();
