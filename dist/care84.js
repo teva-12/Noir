@@ -30,7 +30,7 @@ function footerHTML(){
  <div><h3>Connect</h3><a target="_blank" rel="noopener" href="https://wa.me/201067450800">WhatsApp${outArrow}</a>
  ${instagramHandle?`<a target="_blank" rel="noopener" href="https://www.instagram.com/${instagramHandle}/">Instagram${outArrow}</a>`:''}
  <a target="_blank" rel="noopener" href="${reviewLink}">Leave a review${outArrow}</a></div>
- <div class="footEnd"><span>© ${new Date().getFullYear()} RΛZZMN</span><a href="#top">Back to top ↑</a></div></footer>`
+ <div class="footEnd"><span>© ${new Date().getFullYear()} RΛZZMN</span><a href="privacy.html">Privacy &amp; terms</a><a href="#top">Back to top ↑</a></div></footer>`
 }
 window.addEventListener('DOMContentLoaded',()=>{if(location.hash==='#returns'){showPolicy(1);document.getElementById('shipping').scrollIntoView()}})
 function showPolicy(index){
