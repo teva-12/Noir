@@ -34,7 +34,7 @@
    if(step===3){
      const [id,title,copy]=profiles[match(answers)]
      const name=byId(id)[3]
-     panel.innerHTML=`<div class="findReveal"><div class="findEyebrow">✦ &nbsp; Your match</div><h3 tabindex="-1">${title}</h3>
+     panel.innerHTML=`<div class="findReveal"><div class="findEyebrow">Your match</div><h3 tabindex="-1">${title}</h3>
       <div class="findPiece"><button data-shop="${id}" aria-label="View ${name}"><img src="photos/${id}-square.webp" alt="${name}"></button>
       <div><strong>${name}</strong><span>${money(unitPrice(id))}</span><p>${copy}</p></div></div>
       <button class="findShop" data-shop="${id}">Shop this design &nbsp; →</button>

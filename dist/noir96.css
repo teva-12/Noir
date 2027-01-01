@@ -908,13 +908,76 @@ html:not(.catalog) #grid .item:first-child{scroll-snap-align:none start}
 html:not(.catalog) #grid .item:last-child{scroll-snap-align:none end}
 
 /* brand98.css */
-/* RAZZMN wordmark: replaces the old text logo in the header, drawer and footer. */
+/* RAZZMN wordmark sizing: header, drawer, footer */
 .logo{display:inline-flex;align-items:center;font-size:0;line-height:0;letter-spacing:0}
-.logo svg.wordmark98{display:block;width:auto;height:19px;margin:0}
+.logo svg.wordmark98{display:block;width:auto;height:20px;margin:0}
 .logo svg.wordmark98 .letters{fill:currentColor}
-.logo svg.wordmark98 .star{fill:#dfb77e}
 header .logo svg.wordmark98 path{animation:none}
-header .logo svg.wordmark98 .star{transform-box:fill-box;transform-origin:center;animation:glint .88s .08s ease-out both}
-#drawer .logo svg.wordmark98{height:17px}
-.siteFoot .logo svg.wordmark98{height:21px}
-@media(max-width:760px){.logo svg.wordmark98{height:15px}#drawer .logo svg.wordmark98{height:15px}.siteFoot .logo svg.wordmark98{height:18px}}
+#drawer .logo svg.wordmark98{height:20px}
+.siteFoot .logo svg.wordmark98{height:26px}
+@media(max-width:760px){.logo svg.wordmark98{height:16px}#drawer .logo svg.wordmark98{height:16px}.siteFoot .logo svg.wordmark98{height:22px}}
+
+/* refine99.css */
+/* RAZZMN refinement layer: calm, editorial, legible. Loaded last. */
+:root{--min:15px}
+body{font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+
+/* No decorative glyphs or ornaments */
+#collection:before,.history:before,.care:before,.care>div+div:before{display:none!important}
+.noirDeck{display:none!important}
+.findWrap{grid-template-columns:1fr 1.25fr}
+.findIntro{text-align:left}
+.findIntro p{margin-left:0}
+.intro h1 i,.manifesto em,.findIntro em,.findReveal em{font-style:normal;color:inherit}
+.navlist .saleLink{font-style:normal}
+
+/* Offer bar: one calm static line instead of a scrolling ticker */
+.ribbon{background:#671e18;justify-content:center}
+.ribbon .motion{display:none!important}
+.ribbon .reel{animation:none!important;transform:none!important;display:flex;justify-content:center;width:100%}
+.ribbon .deal:not(:first-child){display:none!important}
+.ribbon .deal:before{content:none!important}
+.ribbon .deal{display:inline-flex;align-items:center;gap:14px;font:600 16px/1 var(--ui);padding:0}
+.ribbon .deal strong{font-size:16px}
+.ribbon .deal small{font-size:15px;opacity:.95;text-decoration:underline;text-underline-offset:4px}
+.ribbon .offer{width:100%;min-height:52px;justify-content:center}
+
+/* Remove low-value microcopy */
+.walletHint,.orbitNote,.orbitStage+p,.departments span,.departments small,.summary small{display:none!important}
+
+/* Type scale: nothing below 14px, labels are quiet sentence-case */
+.tag,.index,.itemtype,#storyTitle,.findEyebrow,.siteFoot h3,.designBadge,.inside .tag{
+ font-size:14px!important;letter-spacing:.08em!important;line-height:1.4}
+.itemtype{text-transform:none;letter-spacing:.01em!important;font-weight:500;color:#6a4a3c}
+.designBadge{font-size:13px!important;padding:6px 10px}
+.cta{font-size:15px!important;letter-spacing:.1em}
+.findJump{font-size:16px!important;font-weight:600}
+.orbitBar button,.findBack,.siteFoot a,.siteFoot .footEnd,.siteFoot .footEnd a,.ask,.timing,.save,.findIntro p,.walletHint{font-size:15px!important}
+.siteFoot a{line-height:2}
+.footEnd,.footEnd a{color:#e7d3b2}
+.grid h3,.past h3{font-size:clamp(20px,1.6vw,24px)}
+.intro p{font-size:clamp(18px,1.4vw,21px);max-width:34ch}
+.folds summary{font-size:18px}
+.price{font-size:17px}
+.departments strong{font-size:clamp(22px,2vw,28px)}
+
+/* Headlines: upright, confident */
+.lead .intro h1{letter-spacing:-.025em}
+.row h2,.duoIntro h2,.care h2,.inside h2,.findIntro h2{font-weight:400;letter-spacing:-.02em}
+
+/* Hero: crisp primary action */
+.cta{border-radius:0;min-height:52px;display:inline-flex;align-items:center;padding:0 32px}
+@media(max-width:760px){
+ body{font-size:16px}
+ .ribbon .deal{font-size:15px;gap:10px}
+ .ribbon .deal small{display:none}
+ .designBadge,.item .designBadge{font-size:13px!important;padding:5px 8px}
+ .itemtype{font-size:14px!important}
+ .findWrap{grid-template-columns:1fr}
+}
+.bagButton b,.save b{font-size:12px}
+.offer small,.offer b,.pairBar small,small{font-size:14px!important}
+.offer b,.dealHint,.summary b{font-size:14px}
+.findPanel button svg,.findOpt svg{display:none!important}
+.siteFoot em,.siteFoot i,.siteFoot p i{font-style:normal}
+.logo svg.wordmark98{height:22px}
