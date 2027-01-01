@@ -981,3 +981,5 @@ body{font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
 .findPanel button svg,.findOpt svg{display:none!important}
 .siteFoot em,.siteFoot i,.siteFoot p i{font-style:normal}
 .logo svg.wordmark98{height:22px}
+
+#announce{background:#dfb77e;color:#170e0c;text-align:center;font:600 15px/1.4 var(--ui);padding:10px 16px}

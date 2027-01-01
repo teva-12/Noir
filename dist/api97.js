@@ -12,6 +12,13 @@ function newCheckoutId(){
 }
 
 const noirApi={
+ async settings(){
+  try{
+   const response=await fetch('/api/settings',{headers:{Accept:'application/json'}})
+   if(!response.ok||!(response.headers.get('content-type')||'').includes('json'))return null
+   return await response.json()
+  }catch{return null}
+ },
  async products(){
   try{
    const response=await fetch('/api/products',{headers:{Accept:'application/json'}})
@@ -46,4 +53,19 @@ const noirApi={
  if(!changed)return
  for(const n of Object.keys(bag))if(!inStock(+n))delete bag[n]
  render()
+})()
+
+// Owner settings from the admin page: WhatsApp number, payment numbers, delivery fee, notice, closed shop.
+;(async()=>{
+ const s=await noirApi.settings()
+ if(!s)return
+ const before=[whatsappNumber,instaPayNumber,vodafoneNumber,deliveryFee].join('|')
+ whatsappNumber=s.whatsAppNumber;instaPayNumber=s.instaPayHandle;vodafoneNumber=s.vodafoneCashNumber;deliveryFee=Number(s.deliveryFee)
+ const text=s.ordersOpen?s.announcement:(s.closedMessage||'We are not taking new orders right now. Please check back soon.')
+ let bar=document.getElementById('announce')
+ if(text){
+  if(!bar){bar=document.createElement('div');bar.id='announce';bar.setAttribute('role','status');document.body.prepend(bar)}
+  bar.textContent=text
+ }else bar?.remove()
+ if(before!==[whatsappNumber,instaPayNumber,vodafoneNumber,deliveryFee].join('|'))render()
 })()

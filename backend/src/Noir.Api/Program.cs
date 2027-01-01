@@ -42,6 +42,7 @@ builder.Services.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
 builder.Services.AddScoped<CatalogService>();
 builder.Services.AddScoped<OrderService>();
 builder.Services.AddScoped<AdminService>();
+builder.Services.AddScoped<SettingsService>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<LoginAttemptTracker>();
 

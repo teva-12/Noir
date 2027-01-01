@@ -23,7 +23,7 @@ public static class PricingCalculator
     public const decimal AfterHoursReduction = 50m;
     public const int AfterHoursDesign = 16;
 
-    public static PriceBreakdown Calculate(IReadOnlyCollection<PricedLine> lines)
+    public static PriceBreakdown Calculate(IReadOnlyCollection<PricedLine> lines, decimal deliveryFee = DeliveryFee)
     {
         decimal subtotal = lines.Sum(l => l.UnitPrice * l.Quantity);
 
@@ -41,6 +41,6 @@ public static class PricingCalculator
         decimal saving = pairs * RegularPairSaving
             - Math.Max(0, 2 * pairs - premiumUnits) * AfterHoursReduction;
 
-        return new PriceBreakdown(subtotal, pairs, saving, DeliveryFee);
+        return new PriceBreakdown(subtotal, pairs, saving, deliveryFee);
     }
 }

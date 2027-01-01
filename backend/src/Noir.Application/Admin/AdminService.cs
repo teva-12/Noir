@@ -11,6 +11,7 @@ public class UpdateProductRequest
 {
     public decimal? Price { get; set; }
     public int? Stock { get; set; }
+    public string? Name { get; set; }
     public bool? IsActive { get; set; }
 }
 
@@ -58,13 +59,13 @@ public class AdminService
             .Select(o => new
             {
                 o.OrderNumber, o.CustomerName, o.Phone, o.Governorate, o.PaymentMethod,
-                o.Status, o.Total, ItemCount = o.Items.Sum(i => i.Quantity), o.CreatedAt
+                o.Status, o.PaymentStatus, o.Total, ItemCount = o.Items.Sum(i => i.Quantity), o.CreatedAt
             })
             .ToListAsync(cancellationToken);
 
         return orders
             .Select(o => new AdminOrderSummary(o.OrderNumber, o.CustomerName, o.Phone, o.Governorate,
-                o.PaymentMethod, o.Status, o.Total, o.ItemCount, o.CreatedAt))
+                o.PaymentMethod, o.Status, o.Total, o.ItemCount, o.CreatedAt, o.PaymentStatus))
             .ToList();
     }
 
@@ -87,7 +88,8 @@ public class AdminService
             order.Items
                 .OrderBy(i => i.DesignNumber)
                 .Select(i => new AdminOrderItem(i.DesignNumber, i.ProductName, i.UnitPrice, i.Quantity, i.LineTotal))
-                .ToList());
+                .ToList(),
+            order.PaymentStatus, order.PaidAt, order.AdminNote);
     }
 
     public async Task UpdateStatusAsync(string orderNumber, OrderStatus status, CancellationToken cancellationToken = default)
@@ -121,6 +123,37 @@ public class AdminService
         await transaction.CommitAsync(cancellationToken);
     }
 
+    public async Task UpdatePaymentAsync(string orderNumber, PaymentStatus status, CancellationToken cancellationToken = default)
+    {
+        var order = await _db.Orders.FirstOrDefaultAsync(o => o.OrderNumber == orderNumber, cancellationToken)
+            ?? throw new StoreException("Order not found.");
+
+        if (order.Status == OrderStatus.Cancelled && status == PaymentStatus.Paid)
+        {
+            throw new StoreException("A cancelled order cannot be marked as paid.");
+        }
+
+        order.PaymentStatus = status;
+        order.PaidAt = status == PaymentStatus.Paid ? DateTime.UtcNow : null;
+        order.UpdatedAt = DateTime.UtcNow;
+        await _db.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task UpdateNoteAsync(string orderNumber, string? note, CancellationToken cancellationToken = default)
+    {
+        var order = await _db.Orders.FirstOrDefaultAsync(o => o.OrderNumber == orderNumber, cancellationToken)
+            ?? throw new StoreException("Order not found.");
+
+        string? trimmed = string.IsNullOrWhiteSpace(note) ? null : note.Trim();
+        if (trimmed != null && trimmed.Length > 500)
+        {
+            throw new StoreException("The note can be at most 500 characters.");
+        }
+
+        order.AdminNote = trimmed;
+        await _db.SaveChangesAsync(cancellationToken);
+    }
+
     public async Task<IReadOnlyList<AdminProduct>> ListProductsAsync(CancellationToken cancellationToken = default)
     {
         var products = await _db.Products.AsNoTracking().OrderBy(p => p.DesignNumber).ToListAsync(cancellationToken);
@@ -142,6 +175,17 @@ public class AdminService
             }
 
             product.UnitPrice = decimal.Round(request.Price.Value, 2);
+        }
+
+        if (request.Name != null)
+        {
+            string name = request.Name.Trim();
+            if (name.Length is < 2 or > 80)
+            {
+                throw new StoreException("The name must be 2 to 80 characters.");
+            }
+
+            product.Name = name;
         }
 
         if (request.Stock.HasValue)

@@ -22,6 +22,14 @@ public class OrderService
 
     public async Task<OrderConfirmation> CreateAsync(CreateOrderRequest request, CancellationToken cancellationToken = default)
     {
+        var settings = await _db.Settings.AsNoTracking().FirstOrDefaultAsync(cancellationToken) ?? new StoreSettings();
+        if (!settings.OrdersOpen)
+        {
+            throw new StoreException(string.IsNullOrWhiteSpace(settings.ClosedMessage)
+                ? "We are not taking new orders right now. Please check back soon."
+                : settings.ClosedMessage);
+        }
+
         if (request.RequestId == Guid.Empty)
         {
             throw new StoreException("The checkout reference is missing. Please reload the page.");
@@ -75,7 +83,7 @@ public class OrderService
                 return new PricedLine(product.DesignNumber, product.Category, product.UnitPrice, i.Quantity);
             })
             .ToList();
-        var price = PricingCalculator.Calculate(priced);
+        var price = PricingCalculator.Calculate(priced, settings.DeliveryFee);
 
         await using var transaction = await _db.Database.BeginTransactionAsync(cancellationToken);
 

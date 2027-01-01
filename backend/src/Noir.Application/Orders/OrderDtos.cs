@@ -53,7 +53,8 @@ public record ProductDto(int Design, string Name, string Category, decimal Price
 
 public record AdminOrderSummary(
     string OrderNumber, string Customer, string Phone, string Governorate,
-    PaymentMethod Payment, OrderStatus Status, decimal Total, int ItemCount, DateTime CreatedAt);
+    PaymentMethod Payment, OrderStatus Status, decimal Total, int ItemCount, DateTime CreatedAt,
+    PaymentStatus PaymentStatus = PaymentStatus.Unpaid);
 
 public record AdminOrderItem(int Design, string Name, decimal UnitPrice, int Quantity, decimal LineTotal);
 
@@ -61,4 +62,4 @@ public record AdminOrderDetails(
     string OrderNumber, string Customer, string Phone, string Governorate, string Area, string Street,
     string? Notes, PaymentMethod Payment, OrderStatus Status, decimal Subtotal, decimal DuoSaving,
     decimal DeliveryFee, decimal Total, DateTime CreatedAt, DateTime? UpdatedAt,
-    IReadOnlyList<AdminOrderItem> Items);
+    IReadOnlyList<AdminOrderItem> Items, PaymentStatus PaymentStatus, DateTime? PaidAt, string? AdminNote);

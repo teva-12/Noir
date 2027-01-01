@@ -32,7 +32,7 @@ let picks=[]
 function duoHTML(){
  return `<section id="duo" aria-labelledby="duoTitle">
  <div class="duoIntro"><h2 id="duoTitle">Build Your Duo</h2>
- <p>Pick two different metal wallets for <strong>EGP 1,099</strong>.<br><small>Delivery · EGP 100 per order</small></p></div>
+ <p>Pick two different metal wallets for <strong>EGP 1,099</strong>.<br><small>Delivery · EGP ${deliveryFee} per order</small></p></div>
  <div class="duoList">${eligible.map(d=>`<button data-design="${d[0]}" aria-pressed="false" onclick="pick(${d[0]})"><span><img loading="lazy" alt="" src="photos/${d[0]}-square.webp"></span>${d[3]}</button>`).join('')}</div>
  <div class="duoBar"><div aria-live="polite" class="duoStatus"></div><button id="duoAdd" disabled onclick="addPair()">Add duo to bag</button></div></section>`
 }

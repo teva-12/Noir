@@ -48,6 +48,12 @@ public static class DatabaseSeeder
             await db.SaveChangesAsync();
         }
 
+        if (!await db.Settings.AnyAsync())
+        {
+            db.Settings.Add(new StoreSettings());
+            await db.SaveChangesAsync();
+        }
+
         if (await db.AdminUsers.AnyAsync())
         {
             return;

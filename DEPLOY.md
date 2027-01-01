@@ -7,6 +7,8 @@ SITE_URL=https://YOUR-DOMAIN node build92.cjs
 (على ويندوز PowerShell: `$env:SITE_URL="https://YOUR-DOMAIN"; node build92.cjs`)
 
 ## 2. قاعدة البيانات على الهوست
+(قبلها محلياً مرة واحدة: `Add-Migration AddSettingsAndPayment` ثم `Update-Database` من Package Manager Console)
+
 1. من لوحة MonsterASP أنشئ قاعدة SQL Server جديدة وسجّل الـ Connection String.
 2. من Package Manager Console (Default project = Noir.Infrastructure، Startup = Noir.Api):
    `Update-Database -Connection "CONNECTION-STRING-HERE"`

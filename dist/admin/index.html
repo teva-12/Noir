@@ -18,7 +18,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px 6px;
 th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 .tabs{display:flex;gap:8px;margin-bottom:16px}.tabs button[aria-pressed=true]{background:var(--accent);color:var(--bg)}
 .err{color:var(--bad);min-height:1.4em}.muted{color:var(--muted)}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.wrap{overflow-x:auto}[hidden]{display:none!important}
+.wrap{overflow-x:auto}.badge{display:inline-block;padding:1px 8px;border-radius:99px;border:1px solid var(--line);font-size:13px}.badge.ok{color:var(--ok);border-color:var(--ok)}.badge.bad{color:var(--bad);border-color:var(--bad)}label.f{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}label.f small{color:var(--muted)}textarea{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);width:100%}button.wa{background:#1f7a45;color:#fff;border-color:#1f7a45}[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -34,21 +34,40 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
   </form>
  </section>
  <section id="app" hidden>
-  <div class="tabs"><button data-tab="orders" aria-pressed="true">Orders</button><button data-tab="products" aria-pressed="false">Products &amp; stock</button></div>
+  <div class="tabs"><button data-tab="orders" aria-pressed="true">Orders <span id="pendingCount"></span></button><button data-tab="products" aria-pressed="false">Products &amp; stock</button><button data-tab="settings" aria-pressed="false">Store settings</button></div>
   <div id="notice" class="err" role="alert"></div>
   <div id="orders" class="card">
-   <div class="row" style="margin-bottom:10px"><label>Status <select id="statusFilter"><option value="">All</option><option>Pending</option><option>Confirmed</option><option>Shipped</option><option>Delivered</option><option>Cancelled</option></select></label><button id="reload">Refresh</button></div>
-   <div class="wrap"><table><thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Where</th><th>Items</th><th>Total</th><th>Status</th></tr></thead><tbody id="orderRows"></tbody></table></div>
+   <div class="row" style="margin-bottom:10px">
+    <label>Status <select id="statusFilter"><option value="">All</option><option>Pending</option><option>Confirmed</option><option>Shipped</option><option>Delivered</option><option>Cancelled</option></select></label>
+    <label>Payment <select id="payFilter"><option value="">All</option><option>Unpaid</option><option>Paid</option><option>Refunded</option></select></label>
+    <input id="search" type="search" placeholder="Search order, name or phone" style="min-width:220px">
+    <button id="reload">Refresh</button>
+   </div>
+   <div class="wrap"><table><thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Where</th><th>Items</th><th>Total</th><th>Status</th><th>Payment</th></tr></thead><tbody id="orderRows"></tbody></table></div>
   </div>
   <div id="detail" class="card" hidden></div>
   <div id="products" class="card" hidden>
+   <p class="muted" style="margin-top:0">Change names, prices, stock and visibility here. Hidden designs disappear from checkout. Adding a brand-new design also needs its photos added to the site files.</p>
    <div class="wrap"><table><thead><tr><th>Style</th><th>Name</th><th>Price (EGP)</th><th>Stock</th><th>Active</th><th></th></tr></thead><tbody id="productRows"></tbody></table></div>
+  </div>
+  <div id="settings" class="card" hidden>
+   <form id="settingsForm" style="max-width:520px">
+    <label class="f">WhatsApp number<input name="whatsAppNumber" required><small>With country code, e.g. 201012345678. Used for every WhatsApp button on the site.</small></label>
+    <label class="f">InstaPay handle or number<input name="instaPayHandle" required><small>Shown to customers who pay by InstaPay.</small></label>
+    <label class="f">Vodafone Cash number<input name="vodafoneCashNumber" required></label>
+    <label class="f">Delivery fee (EGP)<input name="deliveryFee" type="number" min="0" max="1000" step="1" required></label>
+    <label class="f">Announcement bar<input name="announcement" maxlength="200"><small>Optional line at the top of the shop. Leave empty to hide.</small></label>
+    <label class="f" style="flex-direction:row;align-items:center;gap:8px"><input name="ordersOpen" type="checkbox" style="width:auto"> Accept new orders</label>
+    <label class="f">Message when orders are closed<input name="closedMessage" maxlength="200"></label>
+    <button class="primary" type="submit">Save settings</button>
+   </form>
   </div>
  </section>
 </main>
 <script>
 const $=s=>document.querySelector(s)
 const money=x=>'EGP '+Number(x).toLocaleString('en-US')
+let settings=null
 async function api(path,method='GET',body){
  const options={method,headers:{Accept:'application/json'},credentials:'same-origin'}
  if(method!=='GET'){options.headers['Content-Type']='application/json';options.headers['X-Requested-With']='noir-admin'}
@@ -60,9 +79,12 @@ async function api(path,method='GET',body){
  return json
 }
 function cell(tr,text,className){const td=document.createElement('td');td.textContent=text;if(className)td.className=className;tr.append(td);return td}
+function el(tag,text,className){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(className)e.className=className;return e}
+function badge(text){const b=el('span',text,'badge');if(['Paid','Delivered','Confirmed','Shipped'].includes(text))b.classList.add('ok');if(['Cancelled','Refunded'].includes(text))b.classList.add('bad');return b}
 function notice(text){$('#notice').textContent=text||''}
 function showLogin(){$('#login').hidden=false;$('#app').hidden=true;$('#logout').hidden=true;$('#who').textContent=''}
-function showApp(email){$('#login').hidden=true;$('#app').hidden=false;$('#logout').hidden=false;$('#who').textContent=email;loadOrders()}
+function showApp(email){$('#login').hidden=true;$('#app').hidden=false;$('#logout').hidden=false;$('#who').textContent=email;loadSettings().then(loadOrders)}
+const intl=phone=>'20'+phone.replace(/\D/g,'').replace(/^0/,'')
 
 $('#loginForm').onsubmit=async e=>{
  e.preventDefault();$('#loginError').textContent=''
@@ -73,66 +95,126 @@ $('#loginForm').onsubmit=async e=>{
 $('#logout').onclick=async()=>{await api('/logout','POST').catch(()=>{});showLogin()}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
  document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b))
- const orders=b.dataset.tab==='orders'
- $('#orders').hidden=!orders;$('#products').hidden=orders;$('#detail').hidden=true;notice('')
- orders?loadOrders():loadProducts()
+ const tab=b.dataset.tab
+ for(const id of ['orders','products','settings'])$('#'+id).hidden=id!==tab
+ $('#detail').hidden=true;notice('')
+ if(tab==='orders')loadOrders();else if(tab==='products')loadProducts();else fillSettings()
 })
 $('#reload').onclick=loadOrders
 $('#statusFilter').onchange=loadOrders
+$('#payFilter').onchange=loadOrders
+$('#search').oninput=()=>renderOrders()
+setInterval(()=>{if(!$('#app').hidden&&!$('#orders').hidden&&document.visibilityState==='visible')loadOrders(true)},60000)
 
-async function loadOrders(){
- notice('')
+let allOrders=[]
+async function loadOrders(quiet){
+ if(!quiet)notice('')
  try{
   const status=$('#statusFilter').value
-  const orders=await api('/orders?pageSize=50'+(status?'&status='+status:''))
-  const body=$('#orderRows');body.replaceChildren()
-  for(const o of orders){
-   const tr=document.createElement('tr');tr.style.cursor='pointer';tr.onclick=()=>openOrder(o.orderNumber)
-   cell(tr,o.orderNumber);cell(tr,new Date(o.createdAt).toLocaleString());cell(tr,o.customer+' · '+o.phone)
-   cell(tr,o.governorate);cell(tr,o.itemCount);cell(tr,money(o.total));cell(tr,o.status);body.append(tr)
-  }
-  if(!orders.length){const tr=document.createElement('tr');cell(tr,'No orders yet.','muted').colSpan=7;body.append(tr)}
- }catch(err){notice(err.message)}
+  allOrders=await api('/orders?pageSize=100'+(status?'&status='+status:''))
+  renderOrders()
+  if(!status){const n=allOrders.filter(o=>o.status==='Pending').length;$('#pendingCount').textContent=n?'('+n+' new)':''}
+ }catch(err){if(!quiet)notice(err.message)}
 }
+function renderOrders(){
+ const pay=$('#payFilter').value,q=$('#search').value.trim().toLowerCase()
+ const body=$('#orderRows');body.replaceChildren()
+ const list=allOrders.filter(o=>(!pay||o.paymentStatus===pay)&&(!q||[o.orderNumber,o.customer,o.phone].some(v=>v.toLowerCase().includes(q))))
+ for(const o of list){
+  const tr=document.createElement('tr');tr.style.cursor='pointer';tr.onclick=()=>openOrder(o.orderNumber)
+  cell(tr,o.orderNumber);cell(tr,new Date(o.createdAt).toLocaleString());cell(tr,o.customer+' · '+o.phone)
+  cell(tr,o.governorate);cell(tr,o.itemCount);cell(tr,money(o.total))
+  cell(tr,'').append(badge(o.status));cell(tr,'').append(badge(o.paymentStatus));body.append(tr)
+ }
+ if(!list.length){const tr=document.createElement('tr');cell(tr,'No orders found.','muted').colSpan=8;body.append(tr)}
+}
+
+function whatsappMessage(kind,o){
+ const lines=o.items.map(i=>i.quantity+' × '+i.name+' — '+money(i.lineTotal))
+ const head='Hi '+o.customer.split(' ')[0]+', this is RΛZZMN. Order '+o.orderNumber+':'
+ const summary=[...lines,'Delivery: '+money(o.deliveryFee),'Total: '+money(o.total)]
+ if(kind==='confirm'){
+  const pay=o.payment==='CashOnDelivery'?'You pay the courier in cash when your order arrives.'
+   :o.payment==='InstaPay'?'Please transfer '+money(o.total)+' by InstaPay to '+settings.instaPayHandle+' and send us the screenshot.'
+   :'Please transfer '+money(o.total)+' by Vodafone Cash to '+settings.vodafoneCashNumber+' and send us the screenshot.'
+  return [head,...summary,'','Your order is confirmed and in stock. '+pay,'Delivery to '+o.area+', '+o.governorate+' takes 2–5 days.'].join('\n')
+ }
+ if(kind==='paid')return [head,'We received your payment of '+money(o.total)+'. Thank you! We will prepare your order now.'].join('\n')
+ if(kind==='shipped')return [head,'Your order is on its way. The courier will call you before arriving.'].join('\n')
+ return head
+}
+function waLink(o,kind){return 'https://wa.me/'+intl(o.phone)+'?text='+encodeURIComponent(whatsappMessage(kind,o))}
+
 async function openOrder(number){
  try{
   const o=await api('/orders/'+encodeURIComponent(number))
   const box=$('#detail');box.replaceChildren();box.hidden=false
-  const title=document.createElement('h3');title.textContent=o.orderNumber+' · '+o.status;title.style.marginTop='0'
-  const info=document.createElement('p')
-  info.textContent=[o.customer,o.phone,o.governorate+' · '+o.area,o.street,o.notes?'Notes: '+o.notes:'','Payment: '+o.payment].filter(Boolean).join('\n')
-  info.style.whiteSpace='pre-line'
-  const items=document.createElement('table');
+  const title=el('h3',o.orderNumber+' · '+o.status+' · '+o.paymentStatus);title.style.marginTop='0'
+  const info=el('p',[o.customer,o.phone,o.governorate+' · '+o.area,o.street,o.notes?'Customer note: '+o.notes:'','Payment method: '+o.payment].filter(Boolean).join('\n'));info.style.whiteSpace='pre-line'
+  const items=document.createElement('table')
   for(const i of o.items){const tr=document.createElement('tr');cell(tr,'Style '+String(i.design).padStart(2,'0')+' · '+i.name);cell(tr,i.quantity+' × '+money(i.unitPrice));cell(tr,money(i.lineTotal));items.append(tr)}
-  const sums=document.createElement('p');sums.textContent='Subtotal '+money(o.subtotal)+(o.duoSaving?' · Duo saving −'+money(o.duoSaving):'')+' · Delivery '+money(o.deliveryFee)+' · Total '+money(o.total)
-  const row=document.createElement('div');row.className='row'
-  const select=document.createElement('select');for(const s of ['Pending','Confirmed','Shipped','Delivered','Cancelled']){const op=document.createElement('option');op.textContent=s;op.selected=s===o.status;select.append(op)}
-  const save=document.createElement('button');save.className='primary';save.textContent='Update status'
+  const sums=el('p','Subtotal '+money(o.subtotal)+(o.duoSaving?' · Duo saving −'+money(o.duoSaving):'')+' · Delivery '+money(o.deliveryFee)+' · Total '+money(o.total))
+  const reload=async()=>{notice('');await loadOrders(true);await openOrder(o.orderNumber)}
+
+  const wa=el('div',undefined,'row');wa.style.margin='12px 0'
+  for(const [label,kind] of [['WhatsApp: confirm & payment details','confirm'],['WhatsApp: payment received','paid'],['WhatsApp: shipped','shipped'],['Open chat','chat']]){
+   const a=el('a',label);a.href=waLink(o,kind);a.target='_blank';a.rel='noopener noreferrer'
+   const b=el('button',label,kind==='chat'?'':'wa');b.onclick=()=>window.open(a.href,'_blank','noopener,noreferrer');wa.append(b)
+  }
+
+  const statusRow=el('div',undefined,'row');statusRow.style.marginBottom='10px'
+  const select=document.createElement('select');for(const s of ['Pending','Confirmed','Shipped','Delivered','Cancelled']){const op=el('option',s);op.selected=s===o.status;select.append(op)}
+  const save=el('button','Update status','primary')
   save.onclick=async()=>{
    if(select.value==='Cancelled'&&!confirm('Cancel this order and return its items to stock?'))return
-   try{await api('/orders/'+encodeURIComponent(o.orderNumber)+'/status','POST',{status:select.value});notice('');await loadOrders();await openOrder(o.orderNumber)}catch(err){notice(err.message)}
+   try{await api('/orders/'+encodeURIComponent(o.orderNumber)+'/status','POST',{status:select.value});await reload()}catch(err){notice(err.message)}
   }
-  const close=document.createElement('button');close.textContent='Close';close.onclick=()=>box.hidden=true
-  row.append(select,save,close);box.append(title,info,items,sums,row);box.scrollIntoView({behavior:'smooth'})
+  const paySelect=document.createElement('select');for(const s of ['Unpaid','Paid','Refunded']){const op=el('option',s);op.selected=s===o.paymentStatus;paySelect.append(op)}
+  const paySave=el('button','Update payment')
+  paySave.onclick=async()=>{try{await api('/orders/'+encodeURIComponent(o.orderNumber)+'/payment','POST',{status:paySelect.value});await reload()}catch(err){notice(err.message)}}
+  statusRow.append(select,save,paySelect,paySave)
+
+  const note=document.createElement('textarea');note.rows=2;note.maxLength=500;note.value=o.adminNote||'';note.placeholder='Private note for the team'
+  const noteSave=el('button','Save note');noteSave.style.marginTop='6px'
+  noteSave.onclick=async()=>{try{await api('/orders/'+encodeURIComponent(o.orderNumber)+'/note','PUT',{note:note.value});noteSave.textContent='Saved ✓';setTimeout(()=>noteSave.textContent='Save note',1500)}catch(err){notice(err.message)}}
+  const close=el('button','Close');close.style.marginTop='10px';close.onclick=()=>box.hidden=true
+  box.append(title,info,items,sums,wa,statusRow,note,noteSave,document.createElement('br'),close);box.scrollIntoView({behavior:'smooth'})
  }catch(err){notice(err.message)}
 }
+
 async function loadProducts(){
  notice('')
  try{
   const products=await api('/products');const body=$('#productRows');body.replaceChildren()
   for(const p of products){
-   const tr=document.createElement('tr');cell(tr,String(p.design).padStart(2,'0'));cell(tr,p.name)
+   const tr=document.createElement('tr');cell(tr,String(p.design).padStart(2,'0'))
+   const name=document.createElement('input');name.value=p.name;name.maxLength=80;name.style.width='12em'
    const price=document.createElement('input');price.type='number';price.min='1';price.step='1';price.value=p.price;price.style.width='7em'
    const stock=document.createElement('input');stock.type='number';stock.min='0';stock.step='1';stock.value=p.stock;stock.style.width='6em'
    const active=document.createElement('input');active.type='checkbox';active.checked=p.isActive
-   const save=document.createElement('button');save.textContent='Save'
+   const save=el('button','Save')
    save.onclick=async()=>{
-    try{await api('/products/'+p.design,'PUT',{price:Number(price.value),stock:Number(stock.value),isActive:active.checked});notice('');save.textContent='Saved ✓';setTimeout(()=>save.textContent='Save',1500)}
+    try{await api('/products/'+p.design,'PUT',{name:name.value,price:Number(price.value),stock:Number(stock.value),isActive:active.checked});notice('');save.textContent='Saved ✓';setTimeout(()=>save.textContent='Save',1500)}
     catch(err){notice(err.message)}
    }
-   for(const node of [price,stock,active,save]){const td=document.createElement('td');td.append(node);tr.append(td)}
+   for(const node of [name,price,stock,active,save]){const td=document.createElement('td');td.append(node);tr.append(td)}
    body.append(tr)
   }
+ }catch(err){notice(err.message)}
+}
+
+async function loadSettings(){try{settings=await api('/settings')}catch(err){notice(err.message)}}
+async function fillSettings(){
+ await loadSettings();if(!settings)return
+ const f=$('#settingsForm')
+ f.whatsAppNumber.value=settings.whatsAppNumber;f.instaPayHandle.value=settings.instaPayHandle;f.vodafoneCashNumber.value=settings.vodafoneCashNumber
+ f.deliveryFee.value=settings.deliveryFee;f.announcement.value=settings.announcement||'';f.ordersOpen.checked=settings.ordersOpen;f.closedMessage.value=settings.closedMessage||''
+}
+$('#settingsForm').onsubmit=async e=>{
+ e.preventDefault();const f=e.target
+ try{
+  settings=await api('/settings','PUT',{whatsAppNumber:f.whatsAppNumber.value,instaPayHandle:f.instaPayHandle.value,vodafoneCashNumber:f.vodafoneCashNumber.value,deliveryFee:Number(f.deliveryFee.value),announcement:f.announcement.value,ordersOpen:f.ordersOpen.checked,closedMessage:f.closedMessage.value})
+  notice('');const b=f.querySelector('button');b.textContent='Saved ✓';setTimeout(()=>b.textContent='Save settings',1500);fillSettings()
  }catch(err){notice(err.message)}
 }
 api('/me').then(me=>showApp(me.email)).catch(showLogin)

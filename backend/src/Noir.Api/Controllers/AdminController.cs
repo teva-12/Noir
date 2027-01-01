@@ -26,6 +26,18 @@ public class UpdateStatusRequest
     public OrderStatus Status { get; set; }
 }
 
+public class UpdatePaymentRequest
+{
+    [System.ComponentModel.DataAnnotations.EnumDataType(typeof(PaymentStatus))]
+    public PaymentStatus Status { get; set; }
+}
+
+public class UpdateNoteRequest
+{
+    [System.ComponentModel.DataAnnotations.StringLength(500)]
+    public string? Note { get; set; }
+}
+
 [ApiController]
 [Route("api/admin")]
 public class AdminController : ControllerBase
@@ -33,11 +45,13 @@ public class AdminController : ControllerBase
     public const string LoginRateLimitPolicy = "login";
 
     private readonly AdminService _admin;
+    private readonly SettingsService _settings;
     private readonly LoginAttemptTracker _loginAttempts;
 
-    public AdminController(AdminService admin, LoginAttemptTracker loginAttempts)
+    public AdminController(AdminService admin, SettingsService settings, LoginAttemptTracker loginAttempts)
     {
         _admin = admin;
+        _settings = settings;
         _loginAttempts = loginAttempts;
     }
 
@@ -111,6 +125,57 @@ public class AdminController : ControllerBase
         {
             await _admin.UpdateStatusAsync(orderNumber, request.Status, cancellationToken);
             return NoContent();
+        }
+        catch (StoreException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
+    }
+
+    [HttpPost("orders/{orderNumber}/payment")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> UpdatePayment(string orderNumber, UpdatePaymentRequest request, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await _admin.UpdatePaymentAsync(orderNumber, request.Status, cancellationToken);
+            return NoContent();
+        }
+        catch (StoreException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
+    }
+
+    [HttpPut("orders/{orderNumber}/note")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> UpdateNote(string orderNumber, UpdateNoteRequest request, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await _admin.UpdateNoteAsync(orderNumber, request.Note, cancellationToken);
+            return NoContent();
+        }
+        catch (StoreException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
+    }
+
+    [HttpGet("settings")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> GetSettings(CancellationToken cancellationToken)
+    {
+        return Ok(await _settings.GetAsync(cancellationToken));
+    }
+
+    [HttpPut("settings")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> UpdateSettings(UpdateSettingsRequest request, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return Ok(await _settings.UpdateAsync(request, cancellationToken));
         }
         catch (StoreException ex)
         {

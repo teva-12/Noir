@@ -139,22 +139,24 @@ const Finish=(()=>{
 const outArrow='<svg class="outArrow" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 13 13 3M4 3h9v9" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 // Only publish buyer-approved feedback after checking it against a delivered order.
 const buyerReviews=[]
-const contact=text=>'https://wa.me/201067450800?text='+encodeURIComponent(text)
+let whatsappNumber='201067450800'
+const contact=text=>'https://wa.me/'+whatsappNumber+'?text='+encodeURIComponent(text)
 const safe=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 function fold(title,body){
  return `<details><summary>${title}</summary><div>${body}</div></details>`
 }
-const deliveryFee=100
-const delivery='Delivery costs EGP 100 per order in Egypt. Expect your order 2–5 days after confirmation on WhatsApp. We’ll check the address with you before dispatch.'
+let deliveryFee=100
+const deliveryText=()=>'Delivery costs EGP '+deliveryFee+' per order in Egypt. Expect your order 2–5 days after confirmation on WhatsApp. We’ll check the address with you before dispatch.'
 const returns='<b>Changed your mind?</b> Within 14 days of delivery, you can return or exchange a piece in its original condition at no extra cost. No reason is needed. Include all parts and keep the original packaging if possible. Damage caused after delivery is excluded from change-of-mind returns.<br><br><b>Faulty, damaged on arrival or incorrect?</b> Contact us within 30 days of delivery. Choose a replacement or refund at no cost. We’ll arrange collection and resolve your request within a week of contact. Refunds go back through the original payment method.<br><br><b>How to start</b><br>Reply to your order chat with the design name and delivery date. A photo helps if there’s a problem. We’ll arrange pickup and confirm the amount paid for the returned items, including any applicable discounts. Your statutory rights remain unchanged.'
 const instagramHandle='noir__80'
 const waysToPay=['Cash on delivery','InstaPay','Vodafone Cash']
-const transferNumber='01067450800'
+let instaPayNumber='01067450800',vodafoneNumber='01067450800'
+const transferFor=method=>method==='Vodafone Cash'?vodafoneNumber:instaPayNumber
 const governorates=['Alexandria','Aswan','Asyut','Beheira','Beni Suef','Cairo','Dakahlia','Damietta','Faiyum','Gharbia','Giza','Ismailia','Kafr El Sheikh','Luxor','Matrouh','Minya','Monufia','New Valley','North Sinai','Port Said','Qalyubia','Qena','Red Sea','Sharqia','Sohag','South Sinai','Suez']
 const payShort=waysToPay.join(' · ')
 const payDetails='Pay in cash on delivery or choose InstaPay or Vodafone Cash. We’ll confirm transfer details on WhatsApp before you pay.'
-const paymentChat=contact('Hi RΛZZMN! Which payment methods can I use for my order?')
-const reviewLink=contact([
+const paymentChat=()=>contact('Hi RΛZZMN! Which payment methods can I use for my order?')
+const reviewLink=()=>contact([
  'Hi RΛZZMN! I received my order and would like to share a review.',
  '', 'Design: ', 'My experience: ', '',
  'May RΛZZMN publish my review? Yes / No',
@@ -165,9 +167,9 @@ function footerHTML(){
  <div class="footIdentity">${logo}<p>Art in your pocket.</p></div>
  <div><h3>Explore</h3><a href="?collection=all">The Collection</a><a href="#duo">Build Your Duo</a><a href="#find-noir">Find Your RΛZZMN</a><a href="#story">Our Story</a></div>
  <div><h3>Customer care</h3><a href="#shipping" onclick="showPolicy(0)">Shipping &amp; delivery</a><a href="#shipping" onclick="showPolicy(1)">Returns &amp; exchanges</a><a href="#faq">FAQ</a></div>
- <div><h3>Connect</h3><a target="_blank" rel="noopener" href="https://wa.me/201067450800">WhatsApp${outArrow}</a>
+ <div><h3>Connect</h3><a target="_blank" rel="noopener" href="https://wa.me/${whatsappNumber}">WhatsApp${outArrow}</a>
  ${instagramHandle?`<a target="_blank" rel="noopener" href="https://www.instagram.com/${instagramHandle}/">Instagram${outArrow}</a>`:''}
- <a target="_blank" rel="noopener" href="${reviewLink}">Leave a review${outArrow}</a></div>
+ <a target="_blank" rel="noopener" href="${reviewLink()}">Leave a review${outArrow}</a></div>
  <div class="footEnd"><span>© ${new Date().getFullYear()} RΛZZMN</span><a href="privacy.html">Privacy &amp; terms</a><a href="#top">Back to top ↑</a></div></footer>`
 }
 window.addEventListener('DOMContentLoaded',()=>{if(location.hash==='#returns'){showPolicy(1);document.getElementById('shipping').scrollIntoView()}})
@@ -177,18 +179,18 @@ function showPolicy(index){
 function careHTML(){
  const reviews=buyerReviews.map(({quote,displayName,product})=>`<figure><blockquote>“${safe(quote)}”</blockquote><figcaption>${safe(displayName)} · ${safe(product)}</figcaption></figure>`).join('')
  return `<section class="care">
- <div id="shipping"><div><h2>Shipping &amp; Returns</h2><p class="timing">EGP 100 per order · 2–5 days</p></div><div class="folds">
- ${fold('Delivery &amp; fees',delivery)}
+ <div id="shipping"><div><h2>Shipping &amp; Returns</h2><p class="timing">EGP ${deliveryFee} per order · 2–5 days</p></div><div class="folds">
+ ${fold('Delivery &amp; fees',deliveryText())}
  ${fold('Returns &amp; exchanges',returns)}
  <a class="ask" href="${contact('Hi RΛZZMN, could you confirm delivery fees, timing and return terms for my area?')}" target="_blank" rel="noopener">Ask about delivery or returns${outArrow}</a></div></div>
  <div id="faq"><h2>FAQ</h2><div class="folds">
  ${fold('How do I place an order?', 'Choose Buy now for one design or add pieces to your bag and choose Checkout. Enter your delivery details, review the order, then tap Send in WhatsApp. We’ll reply to confirm stock, shipping and the final total.')}
  ${fold('How does Build Your Duo work?', 'Two different metal wallet designs cost EGP 1,099 together. Save EGP 199 on two EGP 649 wallets, or EGP 149 when one is After Hours. The bag applies the offer automatically. Card holders and jewellery cases are excluded.')}
  ${fold('What fits inside a metal wallet?', 'Use one clip for cards and the other for folded notes. If the clasp resists, remove a few items before closing.')}
- ${fold('How can I pay?',payDetails+`<br><a class="ask" href="${paymentChat}" target="_blank" rel="noopener">Ask about payment${outArrow}</a>`)}
+ ${fold('How can I pay?',payDetails+`<br><a class="ask" href="${paymentChat()}" target="_blank" rel="noopener">Ask about payment${outArrow}</a>`)}
  ${fold('Can I change my order?', 'Reply in your original WhatsApp chat as soon as possible. We’ll check whether the order can still be changed.')}
  </div></div>
- ${reviews?`<div id="reviews"><h2>Customer Reviews</h2><div>${reviews}<a class="ask" target="_blank" rel="noopener" href="${reviewLink}">Share your review on WhatsApp${outArrow}</a></div></div>`:''}</section>`
+ ${reviews?`<div id="reviews"><h2>Customer Reviews</h2><div>${reviews}<a class="ask" target="_blank" rel="noopener" href="${reviewLink()}">Share your review on WhatsApp${outArrow}</a></div></div>`:''}</section>`
 }
 function infoHTML(n){
  const wallet=groups.wallets.includes(n)
@@ -198,7 +200,7 @@ function infoHTML(n){
  const ask='Hi RΛZZMN, could you confirm the material and exact measurements of '+byId(n)[3]+'?'
  return `<div class="folds productCare">${fold('Materials &amp; dimensions',finish+(spec?'<br>'+spec:'')+`<br><a class="ask" target="_blank" rel="noopener" href="${contact(ask)}">Confirm material &amp; size${outArrow}</a>`)}
  ${fold('How to use &amp; care',use+' Wipe with a soft, dry cloth. Avoid abrasive cleaners.')}
- ${fold('Shipping &amp; returns',delivery+'<br><br>'+returns)}</div>`
+ ${fold('Shipping &amp; returns',deliveryText()+'<br><br>'+returns)}</div>`
 }
 function checkoutDuo(){
  if(picks.length===2&&new Set(picks).size===2&&picks.every(n=>groups.wallets.includes(n)))startCheckout({[picks[0]]:1,[picks[1]]:1})
@@ -256,7 +258,7 @@ function startCheckout(input){
  <label>City / area<input name="area" autocomplete="address-level2" dir="auto" maxlength="90" required></label></div>
  <label>Delivery address<textarea rows="2" name="street" dir="auto" autocomplete="street-address" placeholder="Street, building, floor and apartment" maxlength="240" required></textarea></label>
  <label>Payment method<select aria-label="Payment method" name="payment" required><option value="" disabled selected>Choose a payment method</option>${waysToPay.map(method=>`<option>${method}</option>`).join('')}</select></label>
- <aside class="transferInfo" hidden aria-live="polite"><strong></strong><div><b dir="ltr">${transferNumber}</b><button type="button">Copy number</button></div><small>Wait for RΛZZMN to confirm your order on WhatsApp before transferring.</small></aside>
+ <aside class="transferInfo" hidden aria-live="polite"><strong></strong><div><b dir="ltr">${instaPayNumber}</b><button type="button">Copy number</button></div><small>Wait for RΛZZMN to confirm your order on WhatsApp before transferring.</small></aside>
  <label>Order notes (optional)<input name="notes" dir="auto" maxlength="180" placeholder="Landmark or delivery instructions"></label>
  <button class="order" type="submit">Review order →</button></form>
  <section id="confirmOrder" hidden><h3>Delivery details</h3><div id="addressPreview" dir="auto"></div>
@@ -269,13 +271,14 @@ function startCheckout(input){
  const syncPayment=()=>{
    info.hidden=!waysToPay.slice(1).includes(payment.value)
    info.querySelector('strong').textContent=info.hidden?'':payment.value+' · Transfer to'
+   info.querySelector('b').textContent=transferFor(payment.value)
    copy.textContent='Copy number'
  }
  payment.addEventListener('change',syncPayment)
  payment.addEventListener('input',syncPayment)
  copy.onclick=async()=>{
    try{
-     await navigator.clipboard.writeText(transferNumber)
+     await navigator.clipboard.writeText(transferFor(payment.value))
      copy.textContent='Copied ✓'
    }catch{
      const range=document.createRange()
@@ -344,7 +347,7 @@ function startCheckout(input){
    const message=['Hi RΛZZMN! I’d like to order:',...(ref?['Order ref: '+ref]:[]),'',...products.map((p,i)=>p+' — '+money(unitPrice(ids[i])*lines[ids[i]])),'','Subtotal: '+money(sum.subtotal)]
    if(sum.pairs)message.push('Duo savings × '+sum.pairs+': −'+money(sum.saving))
    message.push('Delivery: '+money(sum.fee),'Order total: '+money(sum.total+sum.fee),'Estimated arrival if confirmed today: '+deliveryWindow(),'','Delivery details',address,'','Payment method: '+values.payment,values.payment===waysToPay[0]?'Please confirm availability and arrival date.':'Please confirm availability, arrival date and transfer details.')
-   if(!info.hidden)message.splice(-1,0,'Transfer to: '+transferNumber)
+   if(!info.hidden)message.splice(-1,0,'Transfer to: '+transferFor(values.payment))
    link.href=contact(message.join('\n'))
    review.querySelector('#addressPreview').textContent=(ref?'Order ref: '+ref+'\n\n':'')+address+'\n\nPayment method: '+values.payment+(info.hidden?'\nPay the courier when your order arrives.':'')
    review.querySelector('#addressPreview').after(info)
@@ -400,7 +403,7 @@ let picks=[]
 function duoHTML(){
  return `<section id="duo" aria-labelledby="duoTitle">
  <div class="duoIntro"><h2 id="duoTitle">Build Your Duo</h2>
- <p>Pick two different metal wallets for <strong>EGP 1,099</strong>.<br><small>Delivery · EGP 100 per order</small></p></div>
+ <p>Pick two different metal wallets for <strong>EGP 1,099</strong>.<br><small>Delivery · EGP ${deliveryFee} per order</small></p></div>
  <div class="duoList">${eligible.map(d=>`<button data-design="${d[0]}" aria-pressed="false" onclick="pick(${d[0]})"><span><img loading="lazy" alt="" src="photos/${d[0]}-square.webp"></span>${d[3]}</button>`).join('')}</div>
  <div class="duoBar"><div aria-live="polite" class="duoStatus"></div><button id="duoAdd" disabled onclick="addPair()">Add duo to bag</button></div></section>`
 }
@@ -767,6 +770,13 @@ function newCheckoutId(){
 }
 
 const noirApi={
+ async settings(){
+  try{
+   const response=await fetch('/api/settings',{headers:{Accept:'application/json'}})
+   if(!response.ok||!(response.headers.get('content-type')||'').includes('json'))return null
+   return await response.json()
+  }catch{return null}
+ },
  async products(){
   try{
    const response=await fetch('/api/products',{headers:{Accept:'application/json'}})
@@ -801,6 +811,21 @@ const noirApi={
  if(!changed)return
  for(const n of Object.keys(bag))if(!inStock(+n))delete bag[n]
  render()
+})()
+
+// Owner settings from the admin page: WhatsApp number, payment numbers, delivery fee, notice, closed shop.
+;(async()=>{
+ const s=await noirApi.settings()
+ if(!s)return
+ const before=[whatsappNumber,instaPayNumber,vodafoneNumber,deliveryFee].join('|')
+ whatsappNumber=s.whatsAppNumber;instaPayNumber=s.instaPayHandle;vodafoneNumber=s.vodafoneCashNumber;deliveryFee=Number(s.deliveryFee)
+ const text=s.ordersOpen?s.announcement:(s.closedMessage||'We are not taking new orders right now. Please check back soon.')
+ let bar=document.getElementById('announce')
+ if(text){
+  if(!bar){bar=document.createElement('div');bar.id='announce';bar.setAttribute('role','status');document.body.prepend(bar)}
+  bar.textContent=text
+ }else bar?.remove()
+ if(before!==[whatsappNumber,instaPayNumber,vodafoneNumber,deliveryFee].join('|'))render()
 })()
 
 ;

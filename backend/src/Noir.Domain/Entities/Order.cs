@@ -18,6 +18,11 @@ public class Order
     public string? Notes { get; set; }
     public PaymentMethod PaymentMethod { get; set; }
     public OrderStatus Status { get; set; } = OrderStatus.Pending;
+    public PaymentStatus PaymentStatus { get; set; } = PaymentStatus.Unpaid;
+    public DateTime? PaidAt { get; set; }
+
+    // Private note for the team. Never sent to the customer.
+    public string? AdminNote { get; set; }
 
     public decimal Subtotal { get; set; }
     public decimal DuoSaving { get; set; }
