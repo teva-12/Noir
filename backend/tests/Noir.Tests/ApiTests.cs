@@ -156,6 +156,7 @@ public class ApiTests : IClassFixture<NoirFactory>
     public async Task A_wrong_password_does_not_sign_in()
     {
         var client = _factory.CreateClient();
+        client.DefaultRequestHeaders.Add("X-Requested-With", "noir-admin");
 
         var response = await client.PostAsJsonAsync("/api/admin/login", new { email = NoirFactory.AdminEmail, password = "nope-nope-nope" });
 
@@ -215,6 +216,7 @@ public class ApiTests : IClassFixture<NoirFactory>
     public async Task Repeated_wrong_passwords_lock_the_account()
     {
         var client = _factory.CreateClient();
+        client.DefaultRequestHeaders.Add("X-Requested-With", "noir-admin");
         var body = new { email = "victim@noir.test", password = "wrong-password-1" };
 
         for (int i = 0; i < 5; i++)
