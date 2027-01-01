@@ -27,6 +27,12 @@ public class UpdateProductRequest
     public int? Stock { get; set; }
     public string? Name { get; set; }
     public bool? IsActive { get; set; }
+    public ProductCategory? Category { get; set; }
+    public string? Description { get; set; }
+    public string? Signature { get; set; }
+    public string? Colour { get; set; }
+    public ProductBadge? Badge { get; set; }
+    public int? SortOrder { get; set; }
 }
 
 public class AdminService
