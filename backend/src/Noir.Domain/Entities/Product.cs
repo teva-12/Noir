@@ -11,4 +11,13 @@ public class Product
     public decimal UnitPrice { get; set; }
     public int StockQuantity { get; set; }
     public bool IsActive { get; set; } = true;
+
+    // Storefront content, editable from the admin page.
+    public string? Description { get; set; }
+    public string? Signature { get; set; }
+    public string? Colour { get; set; }
+    public ProductBadge Badge { get; set; } = ProductBadge.None;
+    public int SortOrder { get; set; }
+
+    public List<ProductImage> Images { get; set; } = new();
 }

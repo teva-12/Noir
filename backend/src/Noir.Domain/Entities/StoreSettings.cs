@@ -14,6 +14,11 @@ public class StoreSettings
     public string InstaPayHandle { get; set; } = "01067450800";
     public string VodafoneCashNumber { get; set; } = "01067450800";
 
+    // Public contact details shown in the footer and on the privacy page.
+    public string InstagramHandle { get; set; } = "razzmn.eg";
+    public string TikTokHandle { get; set; } = "RAZZMN.eg";
+    public string ContactEmail { get; set; } = "razzmn26@gmail.com";
+
     public decimal DeliveryFee { get; set; } = 100m;
 
     // When false, checkout refuses new orders and shows ClosedMessage.

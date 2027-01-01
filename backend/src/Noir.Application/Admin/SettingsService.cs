@@ -7,7 +7,8 @@ namespace Noir.Application.Admin;
 
 public record PublicSettings(
     string WhatsAppNumber, string InstaPayHandle, string VodafoneCashNumber, decimal DeliveryFee,
-    bool OrdersOpen, string? ClosedMessage, string? Announcement);
+    bool OrdersOpen, string? ClosedMessage, string? Announcement,
+    string InstagramHandle = "razzmn.eg", string TikTokHandle = "RAZZMN.eg", string ContactEmail = "razzmn26@gmail.com");
 
 public class UpdateSettingsRequest
 {
@@ -18,11 +19,17 @@ public class UpdateSettingsRequest
     public bool? OrdersOpen { get; set; }
     public string? ClosedMessage { get; set; }
     public string? Announcement { get; set; }
+    public string? InstagramHandle { get; set; }
+    public string? TikTokHandle { get; set; }
+    public string? ContactEmail { get; set; }
 }
 
 public class SettingsService
 {
     private static readonly Regex InternationalNumber = new(@"^[1-9][0-9]{9,14}$", RegexOptions.Compiled);
+
+    private static readonly Regex Handle = new(@"^[A-Za-z0-9._]{2,40}$", RegexOptions.Compiled);
+    private static readonly Regex Email = new(@"^[^@\s]+@[^@\s]+\.[^@\s]+$", RegexOptions.Compiled);
 
     private readonly INoirDbContext _db;
 
@@ -109,8 +116,40 @@ public class SettingsService
             settings.Announcement = Limit(request.Announcement, "The announcement");
         }
 
+        if (request.InstagramHandle != null)
+        {
+            settings.InstagramHandle = CleanHandle(request.InstagramHandle, "Instagram");
+        }
+
+        if (request.TikTokHandle != null)
+        {
+            settings.TikTokHandle = CleanHandle(request.TikTokHandle, "TikTok");
+        }
+
+        if (request.ContactEmail != null)
+        {
+            string email = request.ContactEmail.Trim();
+            if (email.Length > 120 || !Email.IsMatch(email))
+            {
+                throw new StoreException("Enter a valid contact email.");
+            }
+
+            settings.ContactEmail = email;
+        }
+
         await _db.SaveChangesAsync(cancellationToken);
         return ToDto(settings);
+    }
+
+    private static string CleanHandle(string value, string label)
+    {
+        string handle = value.Trim().TrimStart('@');
+        if (!Handle.IsMatch(handle))
+        {
+            throw new StoreException($"Enter the {label} username without links, e.g. razzmn.eg.");
+        }
+
+        return handle;
     }
 
     private static string? Limit(string value, string label)
@@ -125,5 +164,5 @@ public class SettingsService
     }
 
     private static PublicSettings ToDto(StoreSettings s) =>
-        new(s.WhatsAppNumber, s.InstaPayHandle, s.VodafoneCashNumber, s.DeliveryFee, s.OrdersOpen, s.ClosedMessage, s.Announcement);
+        new(s.WhatsAppNumber, s.InstaPayHandle, s.VodafoneCashNumber, s.DeliveryFee, s.OrdersOpen, s.ClosedMessage, s.Announcement, s.InstagramHandle, s.TikTokHandle, s.ContactEmail);
 }

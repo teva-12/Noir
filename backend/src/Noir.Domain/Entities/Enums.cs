@@ -29,3 +29,10 @@ public enum PaymentStatus
     Paid = 1,
     Refunded = 2
 }
+
+public enum ProductBadge
+{
+    None = 0,
+    New = 1,
+    BestSeller = 2
+}

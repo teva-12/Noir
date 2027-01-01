@@ -49,7 +49,16 @@ public record OrderConfirmation(
     decimal DeliveryFee,
     decimal Total);
 
-public record ProductDto(int Design, string Name, string Category, decimal Price, int Stock, bool InStock);
+public record OrderTracking(
+    string OrderNumber, DateTime CreatedAt, OrderStatus Status, PaymentStatus PaymentStatus, decimal Total,
+    IReadOnlyList<CustomerOrderLine> Items);
+
+public record CustomerOrderLine(string Name, int Quantity);
+
+public record ProductDto(
+    int Design, string Name, string Category, decimal Price, int Stock, bool InStock,
+    string? Description = null, string? Signature = null, string? Colour = null, string Badge = "None",
+    int SortOrder = 0, IReadOnlyList<int>? ImageIds = null);
 
 public record AdminOrderSummary(
     string OrderNumber, string Customer, string Phone, string Governorate,

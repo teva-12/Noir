@@ -5,7 +5,21 @@ using Noir.Domain.Entities;
 
 namespace Noir.Application.Admin;
 
-public record AdminProduct(int Design, string Name, string Category, decimal Price, int Stock, bool IsActive);
+public record AdminProduct(
+    int Design, string Name, string Category, decimal Price, int Stock, bool IsActive,
+    string? Description, string? Signature, string? Colour, string Badge, int SortOrder, IReadOnlyList<int> ImageIds);
+
+public class CreateProductRequest
+{
+    public string Name { get; set; } = string.Empty;
+    public ProductCategory Category { get; set; } = ProductCategory.MetalWallet;
+    public decimal Price { get; set; }
+    public int Stock { get; set; }
+    public string? Description { get; set; }
+    public string? Signature { get; set; }
+    public string? Colour { get; set; }
+    public ProductBadge Badge { get; set; } = ProductBadge.None;
+}
 
 public class UpdateProductRequest
 {
@@ -156,10 +170,184 @@ public class AdminService
 
     public async Task<IReadOnlyList<AdminProduct>> ListProductsAsync(CancellationToken cancellationToken = default)
     {
-        var products = await _db.Products.AsNoTracking().OrderBy(p => p.DesignNumber).ToListAsync(cancellationToken);
+        var products = await _db.Products
+            .AsNoTracking()
+            .OrderBy(p => p.SortOrder)
+            .ThenBy(p => p.DesignNumber)
+            .Select(p => new
+            {
+                p.DesignNumber, p.Name, p.Category, p.UnitPrice, p.StockQuantity, p.IsActive, p.Description,
+                p.Signature, p.Colour, p.Badge, p.SortOrder,
+                ImageIds = p.Images.OrderBy(i => i.SortOrder).ThenBy(i => i.Id).Select(i => i.Id).ToList()
+            })
+            .ToListAsync(cancellationToken);
+
         return products
-            .Select(p => new AdminProduct(p.DesignNumber, p.Name, p.Category.ToString(), p.UnitPrice, p.StockQuantity, p.IsActive))
+            .Select(p => new AdminProduct(
+                p.DesignNumber, p.Name, p.Category.ToString(), p.UnitPrice, p.StockQuantity, p.IsActive,
+                p.Description, p.Signature, p.Colour, p.Badge.ToString(), p.SortOrder, p.ImageIds))
             .ToList();
+    }
+
+    public async Task<int> CreateProductAsync(CreateProductRequest request, CancellationToken cancellationToken = default)
+    {
+        var product = new Product
+        {
+            Name = CleanName(request.Name),
+            Category = request.Category,
+            UnitPrice = CleanPrice(request.Price),
+            StockQuantity = CleanStock(request.Stock),
+            Description = CleanText(request.Description, 800, "The description"),
+            Signature = CleanText(request.Signature, 240, "The signature line"),
+            Colour = CleanText(request.Colour, 40, "The colour"),
+            Badge = request.Badge
+        };
+
+        int lastDesign = await _db.Products.Select(p => (int?)p.DesignNumber).MaxAsync(cancellationToken) ?? 0;
+        int lastOrder = await _db.Products.Select(p => (int?)p.SortOrder).MaxAsync(cancellationToken) ?? 0;
+        product.DesignNumber = lastDesign + 1;
+        product.SortOrder = lastOrder + 10;
+
+        _db.Products.Add(product);
+        await _db.SaveChangesAsync(cancellationToken);
+        return product.DesignNumber;
+    }
+
+    public async Task DeleteProductAsync(int design, CancellationToken cancellationToken = default)
+    {
+        var product = await _db.Products.FirstOrDefaultAsync(p => p.DesignNumber == design, cancellationToken)
+            ?? throw new StoreException("Design not found.");
+
+        if (await _db.OrderItems.AnyAsync(i => i.ProductId == product.Id, cancellationToken))
+        {
+            throw new StoreException("This design has orders, so it cannot be deleted. Hide it instead.");
+        }
+
+        _db.Products.Remove(product);
+        await _db.SaveChangesAsync(cancellationToken);
+    }
+
+    public const int MaxImagesPerProduct = 6;
+    public const int MaxImageBytes = 3 * 1024 * 1024;
+
+    public async Task<int> AddImageAsync(int design, byte[] data, CancellationToken cancellationToken = default)
+    {
+        string contentType = DetectImageType(data)
+            ?? throw new StoreException("Upload a JPG, PNG or WebP photo.");
+
+        if (data.Length > MaxImageBytes)
+        {
+            throw new StoreException("The photo is larger than 3 MB.");
+        }
+
+        var product = await _db.Products.FirstOrDefaultAsync(p => p.DesignNumber == design, cancellationToken)
+            ?? throw new StoreException("Design not found.");
+
+        int existing = await _db.ProductImages.CountAsync(i => i.ProductId == product.Id, cancellationToken);
+        if (existing >= MaxImagesPerProduct)
+        {
+            throw new StoreException($"A design can have at most {MaxImagesPerProduct} photos.");
+        }
+
+        int last = await _db.ProductImages.Where(i => i.ProductId == product.Id)
+            .Select(i => (int?)i.SortOrder).MaxAsync(cancellationToken) ?? 0;
+
+        var image = new ProductImage { ProductId = product.Id, Data = data, ContentType = contentType, SortOrder = last + 1 };
+        _db.ProductImages.Add(image);
+        await _db.SaveChangesAsync(cancellationToken);
+        return image.Id;
+    }
+
+    public async Task DeleteImageAsync(int design, int imageId, CancellationToken cancellationToken = default)
+    {
+        var image = await _db.ProductImages
+            .FirstOrDefaultAsync(i => i.Id == imageId && i.Product.DesignNumber == design, cancellationToken)
+            ?? throw new StoreException("Photo not found.");
+
+        _db.ProductImages.Remove(image);
+        await _db.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task MakePrimaryImageAsync(int design, int imageId, CancellationToken cancellationToken = default)
+    {
+        var images = await _db.ProductImages
+            .Where(i => i.Product.DesignNumber == design)
+            .ToListAsync(cancellationToken);
+
+        var chosen = images.FirstOrDefault(i => i.Id == imageId) ?? throw new StoreException("Photo not found.");
+        int order = 1;
+        chosen.SortOrder = 0;
+        foreach (var image in images.Where(i => i.Id != imageId).OrderBy(i => i.SortOrder).ThenBy(i => i.Id))
+        {
+            image.SortOrder = order++;
+        }
+
+        await _db.SaveChangesAsync(cancellationToken);
+    }
+
+    // The file's own bytes decide the type, not the name or the header the browser sent.
+    internal static string? DetectImageType(byte[] data)
+    {
+        if (data.Length >= 3 && data[0] == 0xFF && data[1] == 0xD8 && data[2] == 0xFF)
+        {
+            return "image/jpeg";
+        }
+
+        if (data.Length >= 8 && data[0] == 0x89 && data[1] == 0x50 && data[2] == 0x4E && data[3] == 0x47
+            && data[4] == 0x0D && data[5] == 0x0A && data[6] == 0x1A && data[7] == 0x0A)
+        {
+            return "image/png";
+        }
+
+        if (data.Length >= 12 && data[0] == 'R' && data[1] == 'I' && data[2] == 'F' && data[3] == 'F'
+            && data[8] == 'W' && data[9] == 'E' && data[10] == 'B' && data[11] == 'P')
+        {
+            return "image/webp";
+        }
+
+        return null;
+    }
+
+    private static string CleanName(string value)
+    {
+        string name = (value ?? string.Empty).Trim();
+        if (name.Length is < 2 or > 80)
+        {
+            throw new StoreException("The name must be 2 to 80 characters.");
+        }
+
+        return name;
+    }
+
+    private static decimal CleanPrice(decimal value)
+    {
+        if (value <= 0 || value > 100_000)
+        {
+            throw new StoreException("The price must be between 1 and 100,000.");
+        }
+
+        return decimal.Round(value, 2);
+    }
+
+    private static int CleanStock(int value)
+    {
+        if (value < 0 || value > 100_000)
+        {
+            throw new StoreException("The stock must be between 0 and 100,000.");
+        }
+
+        return value;
+    }
+
+    private static string? CleanText(string? value, int max, string label)
+    {
+        string trimmed = (value ?? string.Empty).Trim();
+        if (trimmed.Length > max)
+        {
+            throw new StoreException($"{label} can be at most {max} characters.");
+        }
+
+        return trimmed.Length == 0 ? null : trimmed;
     }
 
     public async Task UpdateProductAsync(int design, UpdateProductRequest request, CancellationToken cancellationToken = default)
@@ -169,38 +357,52 @@ public class AdminService
 
         if (request.Price.HasValue)
         {
-            if (request.Price.Value <= 0 || request.Price.Value > 100_000)
-            {
-                throw new StoreException("The price must be between 1 and 100,000.");
-            }
-
-            product.UnitPrice = decimal.Round(request.Price.Value, 2);
+            product.UnitPrice = CleanPrice(request.Price.Value);
         }
 
         if (request.Name != null)
         {
-            string name = request.Name.Trim();
-            if (name.Length is < 2 or > 80)
-            {
-                throw new StoreException("The name must be 2 to 80 characters.");
-            }
-
-            product.Name = name;
+            product.Name = CleanName(request.Name);
         }
 
         if (request.Stock.HasValue)
         {
-            if (request.Stock.Value < 0 || request.Stock.Value > 100_000)
-            {
-                throw new StoreException("The stock must be between 0 and 100,000.");
-            }
-
-            product.StockQuantity = request.Stock.Value;
+            product.StockQuantity = CleanStock(request.Stock.Value);
         }
 
         if (request.IsActive.HasValue)
         {
             product.IsActive = request.IsActive.Value;
+        }
+
+        if (request.Category.HasValue)
+        {
+            product.Category = request.Category.Value;
+        }
+
+        if (request.Description != null)
+        {
+            product.Description = CleanText(request.Description, 800, "The description");
+        }
+
+        if (request.Signature != null)
+        {
+            product.Signature = CleanText(request.Signature, 240, "The signature line");
+        }
+
+        if (request.Colour != null)
+        {
+            product.Colour = CleanText(request.Colour, 40, "The colour");
+        }
+
+        if (request.Badge.HasValue)
+        {
+            product.Badge = request.Badge.Value;
+        }
+
+        if (request.SortOrder.HasValue)
+        {
+            product.SortOrder = Math.Clamp(request.SortOrder.Value, 0, 100_000);
         }
 
         await _db.SaveChangesAsync(cancellationToken);

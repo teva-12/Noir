@@ -8,8 +8,10 @@ using Microsoft.Extensions.FileProviders;
 using Noir.Api.Controllers;
 using Noir.Api.Security;
 using Noir.Application.Abstractions;
+using Noir.Application.Account;
 using Noir.Application.Admin;
 using Noir.Application.Orders;
+using Noir.Infrastructure.Email;
 using Noir.Infrastructure.Persistence;
 using Noir.Infrastructure.Security;
 
@@ -43,6 +45,14 @@ builder.Services.AddScoped<CatalogService>();
 builder.Services.AddScoped<OrderService>();
 builder.Services.AddScoped<AdminService>();
 builder.Services.AddScoped<SettingsService>();
+builder.Services.AddScoped<AccountService>();
+builder.Services.AddSingleton(new EmailSettings(
+    builder.Configuration["Email:Host"],
+    builder.Configuration.GetValue("Email:Port", 587),
+    builder.Configuration["Email:User"],
+    builder.Configuration["Email:Password"],
+    builder.Configuration["Email:From"]));
+builder.Services.AddSingleton<IEmailSender, SmtpEmailSender>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<LoginAttemptTracker>();
 
@@ -72,6 +82,30 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     });
 builder.Services.AddAuthorization();
 
+// Shoppers sign in with a separate cookie, so a customer session can never reach the admin API.
+builder.Services.AddAuthentication()
+    .AddCookie(AccountController.Scheme, options =>
+    {
+        options.Cookie.Name = "Noir.Customer";
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SameSite = SameSiteMode.Strict;
+        options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
+            ? CookieSecurePolicy.SameAsRequest
+            : CookieSecurePolicy.Always;
+        options.ExpireTimeSpan = TimeSpan.FromDays(30);
+        options.SlidingExpiration = true;
+        options.Events.OnRedirectToLogin = context =>
+        {
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            return Task.CompletedTask;
+        };
+        options.Events.OnRedirectToAccessDenied = context =>
+        {
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+            return Task.CompletedTask;
+        };
+    });
+
 // Per IP address: slows down password guessing and order spam.
 builder.Services.AddRateLimiter(options =>
 {
@@ -83,6 +117,12 @@ builder.Services.AddRateLimiter(options =>
             _ => new FixedWindowRateLimiterOptions { PermitLimit = limit, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 });
 
     options.AddPolicy(AdminController.LoginRateLimitPolicy, context => PerIp(context, 10));
+    options.AddPolicy(AccountController.RateLimitPolicy, context => PerIp(context, 12));
+    // Every reset request can send an email, so it is limited harder: 5 per 10 minutes per address.
+    options.AddPolicy(AccountController.ResetRateLimitPolicy, context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions { PermitLimit = 5, Window = TimeSpan.FromMinutes(10), QueueLimit = 0 }));
     // Orders reserve stock, so they get a tighter limit than reads: 8 per 10 minutes per address.
     options.AddPolicy(OrdersController.RateLimitPolicy, context =>
         RateLimitPartition.GetFixedWindowLimiter(

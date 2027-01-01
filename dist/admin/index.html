@@ -160,6 +160,9 @@ textarea.field{resize:vertical;min-height:80px}
     <label class="f">WhatsApp number<input class="field" name="whatsAppNumber" required><small>With country code, e.g. 201012345678. Used by every WhatsApp button on the site.</small></label>
     <label class="f">InstaPay handle or number<input class="field" name="instaPayHandle" required><small>Shown to customers who pay with InstaPay.</small></label>
     <label class="f">Vodafone Cash number<input class="field" name="vodafoneCashNumber" required></label>
+    <label class="f">Instagram username<input class="field" name="instagramHandle" required><small>Without @ or link, e.g. razzmn.eg</small></label>
+    <label class="f">TikTok username<input class="field" name="tiktokHandle" required></label>
+    <label class="f">Contact email<input class="field" name="contactEmail" type="email" required><small>Shown in the footer.</small></label>
     <label class="f">Delivery fee (EGP)<input class="field" name="deliveryFee" type="number" min="0" max="1000" step="1" required></label>
     <label class="f">Announcement bar<input class="field" name="announcement" maxlength="200"><small>Optional line at the top of the shop. Leave empty to hide it.</small></label>
     <label class="switch"><input name="ordersOpen" type="checkbox"> Accept new orders</label>
@@ -363,12 +366,12 @@ async function fillSettings(){
  await loadSettings();if(!settings)return
  const f=$('#settingsForm')
  f.whatsAppNumber.value=settings.whatsAppNumber;f.instaPayHandle.value=settings.instaPayHandle;f.vodafoneCashNumber.value=settings.vodafoneCashNumber
- f.deliveryFee.value=settings.deliveryFee;f.announcement.value=settings.announcement||'';f.ordersOpen.checked=settings.ordersOpen;f.closedMessage.value=settings.closedMessage||''
+ f.instagramHandle.value=settings.instagramHandle;f.tiktokHandle.value=settings.tiktokHandle;f.contactEmail.value=settings.contactEmail;f.deliveryFee.value=settings.deliveryFee;f.announcement.value=settings.announcement||'';f.ordersOpen.checked=settings.ordersOpen;f.closedMessage.value=settings.closedMessage||''
 }
 $('#settingsForm').onsubmit=async e=>{
  e.preventDefault();const f=e.target
  try{
-  settings=await api('/settings','PUT',{whatsAppNumber:f.whatsAppNumber.value,instaPayHandle:f.instaPayHandle.value,vodafoneCashNumber:f.vodafoneCashNumber.value,deliveryFee:Number(f.deliveryFee.value),announcement:f.announcement.value,ordersOpen:f.ordersOpen.checked,closedMessage:f.closedMessage.value})
+  settings=await api('/settings','PUT',{whatsAppNumber:f.whatsAppNumber.value,instaPayHandle:f.instaPayHandle.value,vodafoneCashNumber:f.vodafoneCashNumber.value,instagramHandle:f.instagramHandle.value,tiktokHandle:f.tiktokHandle.value,contactEmail:f.contactEmail.value,deliveryFee:Number(f.deliveryFee.value),announcement:f.announcement.value,ordersOpen:f.ordersOpen.checked,closedMessage:f.closedMessage.value})
   toast('Settings saved');fillSettings()
  }catch(err){fail(err)}
 }

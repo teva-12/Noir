@@ -20,7 +20,7 @@ public class OrderService
         _db = db;
     }
 
-    public async Task<OrderConfirmation> CreateAsync(CreateOrderRequest request, CancellationToken cancellationToken = default)
+    public async Task<OrderConfirmation> CreateAsync(CreateOrderRequest request, CancellationToken cancellationToken = default, int? customerId = null)
     {
         var settings = await _db.Settings.AsNoTracking().FirstOrDefaultAsync(cancellationToken) ?? new StoreSettings();
         if (!settings.OrdersOpen)
@@ -141,6 +141,11 @@ public class OrderService
             });
         }
 
+        if (customerId.HasValue)
+        {
+            order.CustomerId = customerId;
+        }
+
         order.CustomerName = Clean(request.Customer);
         order.Phone = phone;
         order.Governorate = governorate;
@@ -173,4 +178,28 @@ public class OrderService
     }
 
     private static string Clean(string value) => string.Join(' ', value.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+
+    // Lets a guest look up their own order with the number from the confirmation and the phone used at checkout.
+    public async Task<OrderTracking?> TrackAsync(string? orderNumber, string? phoneInput, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(orderNumber) || !EgyptianPhone.TryNormalize(phoneInput, out string phone))
+        {
+            return null;
+        }
+
+        string number = orderNumber.Trim().ToUpperInvariant();
+        var order = await _db.Orders
+            .AsNoTracking()
+            .Where(o => o.OrderNumber == number && o.Phone == phone)
+            .Select(o => new
+            {
+                o.OrderNumber, o.CreatedAt, o.Status, o.PaymentStatus, o.Total,
+                Items = o.Items.Select(i => new CustomerOrderLine(i.ProductName, i.Quantity)).ToList()
+            })
+            .FirstOrDefaultAsync(cancellationToken);
+
+        return order == null
+            ? null
+            : new OrderTracking(order.OrderNumber, order.CreatedAt, order.Status, order.PaymentStatus, order.Total, order.Items);
+    }
 }

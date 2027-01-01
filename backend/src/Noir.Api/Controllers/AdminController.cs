@@ -190,6 +190,89 @@ public class AdminController : ControllerBase
         return Ok(await _admin.ListProductsAsync(cancellationToken));
     }
 
+    [HttpPost("products")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> CreateProduct(CreateProductRequest request, CancellationToken cancellationToken)
+    {
+        try
+        {
+            int design = await _admin.CreateProductAsync(request, cancellationToken);
+            return Ok(new { design });
+        }
+        catch (StoreException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
+    }
+
+    [HttpDelete("products/{design:int}")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> DeleteProduct(int design, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await _admin.DeleteProductAsync(design, cancellationToken);
+            return NoContent();
+        }
+        catch (StoreException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
+    }
+
+    [HttpPost("products/{design:int}/images")]
+    [Authorize(Roles = "Admin")]
+    [RequestSizeLimit(AdminService.MaxImageBytes + 65_536)]
+    public async Task<IActionResult> AddImage(int design, IFormFile file, CancellationToken cancellationToken)
+    {
+        try
+        {
+            if (file == null || file.Length == 0 || file.Length > AdminService.MaxImageBytes)
+            {
+                throw new StoreException("Upload a photo up to 3 MB.");
+            }
+
+            using var stream = new MemoryStream();
+            await file.CopyToAsync(stream, cancellationToken);
+            int id = await _admin.AddImageAsync(design, stream.ToArray(), cancellationToken);
+            return Ok(new { id });
+        }
+        catch (StoreException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
+    }
+
+    [HttpDelete("products/{design:int}/images/{imageId:int}")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> DeleteImage(int design, int imageId, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await _admin.DeleteImageAsync(design, imageId, cancellationToken);
+            return NoContent();
+        }
+        catch (StoreException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
+    }
+
+    [HttpPost("products/{design:int}/images/{imageId:int}/primary")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> MakePrimaryImage(int design, int imageId, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await _admin.MakePrimaryImageAsync(design, imageId, cancellationToken);
+            return NoContent();
+        }
+        catch (StoreException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
+    }
+
     [HttpPut("products/{design:int}")]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> UpdateProduct(int design, UpdateProductRequest request, CancellationToken cancellationToken)

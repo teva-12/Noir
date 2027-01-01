@@ -11,6 +11,8 @@ public interface INoirDbContext
     DbSet<OrderItem> OrderItems { get; }
     DbSet<AdminUser> AdminUsers { get; }
     DbSet<StoreSettings> Settings { get; }
+    DbSet<ProductImage> ProductImages { get; }
+    DbSet<Customer> Customers { get; }
     DatabaseFacade Database { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);

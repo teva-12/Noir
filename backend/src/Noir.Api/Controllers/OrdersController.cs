@@ -1,3 +1,5 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
@@ -19,6 +21,17 @@ public class OrdersController : ControllerBase
         _orders = orders;
     }
 
+    // GET /api/orders/track?number=RZ-XXXX&phone=010...: the customer's own order, proven by the phone used at checkout.
+    [HttpGet("track")]
+    [EnableRateLimiting(AccountController.RateLimitPolicy)]
+    public async Task<IActionResult> Track([FromQuery] string? number, [FromQuery] string? phone, CancellationToken cancellationToken)
+    {
+        var tracking = await _orders.TrackAsync(number, phone, cancellationToken);
+        return tracking == null
+            ? NotFound(new { error = "We could not find an order with that number and phone." })
+            : Ok(tracking);
+    }
+
     // POST /api/orders: guest checkout. Prices, discounts and stock are decided here, never by the browser.
     [HttpPost]
     [EnableRateLimiting(RateLimitPolicy)]
@@ -27,7 +40,15 @@ public class OrdersController : ControllerBase
     {
         try
         {
-            var confirmation = await _orders.CreateAsync(request, cancellationToken);
+            // A signed-in shopper's orders are added to their history; guests order exactly as before.
+            int? customerId = null;
+            var session = await HttpContext.AuthenticateAsync(AccountController.Scheme);
+            if (session.Succeeded && int.TryParse(session.Principal!.FindFirstValue(ClaimTypes.NameIdentifier), out int id))
+            {
+                customerId = id;
+            }
+
+            var confirmation = await _orders.CreateAsync(request, cancellationToken, customerId);
             return Ok(confirmation);
         }
         catch (StoreException ex)

@@ -148,7 +148,7 @@ function fold(title,body){
 let deliveryFee=100
 const deliveryText=()=>'Delivery costs EGP '+deliveryFee+' per order in Egypt. Expect your order 2–5 days after confirmation on WhatsApp. We’ll check the address with you before dispatch.'
 const returns='<b>Changed your mind?</b> Within 14 days of delivery, you can return or exchange a piece in its original condition at no extra cost. No reason is needed. Include all parts and keep the original packaging if possible. Damage caused after delivery is excluded from change-of-mind returns.<br><br><b>Faulty, damaged on arrival or incorrect?</b> Contact us within 30 days of delivery. Choose a replacement or refund at no cost. We’ll arrange collection and resolve your request within a week of contact. Refunds go back through the original payment method.<br><br><b>How to start</b><br>Reply to your order chat with the design name and delivery date. A photo helps if there’s a problem. We’ll arrange pickup and confirm the amount paid for the returned items, including any applicable discounts. Your statutory rights remain unchanged.'
-const instagramHandle='noir__80'
+let instagramHandle='razzmn.eg',tiktokHandle='RAZZMN.eg',contactEmail='razzmn26@gmail.com'
 const waysToPay=['Cash on delivery','InstaPay','Vodafone Cash']
 let instaPayNumber='01067450800',vodafoneNumber='01067450800'
 const transferFor=method=>method==='Vodafone Cash'?vodafoneNumber:instaPayNumber
@@ -169,6 +169,8 @@ function footerHTML(){
  <div><h3>Customer care</h3><a href="#shipping" onclick="showPolicy(0)">Shipping &amp; delivery</a><a href="#shipping" onclick="showPolicy(1)">Returns &amp; exchanges</a><a href="#faq">FAQ</a></div>
  <div><h3>Connect</h3><a target="_blank" rel="noopener" href="https://wa.me/${whatsappNumber}">WhatsApp${outArrow}</a>
  ${instagramHandle?`<a target="_blank" rel="noopener" href="https://www.instagram.com/${instagramHandle}/">Instagram${outArrow}</a>`:''}
+ ${tiktokHandle?`<a target="_blank" rel="noopener" href="https://www.tiktok.com/@${tiktokHandle}">TikTok${outArrow}</a>`:''}
+ ${contactEmail?`<a href="mailto:${contactEmail}">Email${outArrow}</a>`:''}
  <a target="_blank" rel="noopener" href="${reviewLink()}">Leave a review${outArrow}</a></div>
  <div class="footEnd"><span>© ${new Date().getFullYear()} RΛZZMN</span><a href="privacy.html">Privacy &amp; terms</a><a href="#top">Back to top ↑</a></div></footer>`
 }
@@ -817,15 +819,15 @@ const noirApi={
 ;(async()=>{
  const s=await noirApi.settings()
  if(!s)return
- const before=[whatsappNumber,instaPayNumber,vodafoneNumber,deliveryFee].join('|')
- whatsappNumber=s.whatsAppNumber;instaPayNumber=s.instaPayHandle;vodafoneNumber=s.vodafoneCashNumber;deliveryFee=Number(s.deliveryFee)
+ const before=[instagramHandle,tiktokHandle,contactEmail,whatsappNumber,instaPayNumber,vodafoneNumber,deliveryFee].join('|')
+ instagramHandle=s.instagramHandle;tiktokHandle=s.tiktokHandle;contactEmail=s.contactEmail;whatsappNumber=s.whatsAppNumber;instaPayNumber=s.instaPayHandle;vodafoneNumber=s.vodafoneCashNumber;deliveryFee=Number(s.deliveryFee)
  const text=s.ordersOpen?s.announcement:(s.closedMessage||'We are not taking new orders right now. Please check back soon.')
  let bar=document.getElementById('announce')
  if(text){
   if(!bar){bar=document.createElement('div');bar.id='announce';bar.setAttribute('role','status');document.body.prepend(bar)}
   bar.textContent=text
  }else bar?.remove()
- if(before!==[whatsappNumber,instaPayNumber,vodafoneNumber,deliveryFee].join('|'))render()
+ if(before!==[instagramHandle,tiktokHandle,contactEmail,whatsappNumber,instaPayNumber,vodafoneNumber,deliveryFee].join('|'))render()
 })()
 
 ;

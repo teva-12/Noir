@@ -59,13 +59,13 @@ const noirApi={
 ;(async()=>{
  const s=await noirApi.settings()
  if(!s)return
- const before=[whatsappNumber,instaPayNumber,vodafoneNumber,deliveryFee].join('|')
- whatsappNumber=s.whatsAppNumber;instaPayNumber=s.instaPayHandle;vodafoneNumber=s.vodafoneCashNumber;deliveryFee=Number(s.deliveryFee)
+ const before=[instagramHandle,tiktokHandle,contactEmail,whatsappNumber,instaPayNumber,vodafoneNumber,deliveryFee].join('|')
+ instagramHandle=s.instagramHandle;tiktokHandle=s.tiktokHandle;contactEmail=s.contactEmail;whatsappNumber=s.whatsAppNumber;instaPayNumber=s.instaPayHandle;vodafoneNumber=s.vodafoneCashNumber;deliveryFee=Number(s.deliveryFee)
  const text=s.ordersOpen?s.announcement:(s.closedMessage||'We are not taking new orders right now. Please check back soon.')
  let bar=document.getElementById('announce')
  if(text){
   if(!bar){bar=document.createElement('div');bar.id='announce';bar.setAttribute('role','status');document.body.prepend(bar)}
   bar.textContent=text
  }else bar?.remove()
- if(before!==[whatsappNumber,instaPayNumber,vodafoneNumber,deliveryFee].join('|'))render()
+ if(before!==[instagramHandle,tiktokHandle,contactEmail,whatsappNumber,instaPayNumber,vodafoneNumber,deliveryFee].join('|'))render()
 })()

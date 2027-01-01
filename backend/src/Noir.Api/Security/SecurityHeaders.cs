@@ -13,7 +13,7 @@ public static class SecurityHeaders
             headers["X-Content-Type-Options"] = "nosniff";
 
             // Orders and customer details must never be kept by a browser cache or a shared proxy.
-            if (context.Request.Path.StartsWithSegments("/api/admin"))
+            if (context.Request.Path.StartsWithSegments("/api/admin") || context.Request.Path.StartsWithSegments("/api/account"))
             {
                 headers["Cache-Control"] = "no-store";
             }
@@ -22,8 +22,11 @@ public static class SecurityHeaders
             headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
             headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), payment=()";
             headers["Content-Security-Policy"] =
-                "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; " +
-                "script-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src 'self' blob: data:; " +
+                "default-src 'self'; img-src 'self' data: blob: https://*.googleusercontent.com; " +
+                "style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; " +
+                "script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client; " +
+                "font-src 'self' data:; connect-src 'self' blob: data: https://accounts.google.com/gsi/; " +
+                "frame-src https://accounts.google.com/gsi/; " +
                 "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
 
             await next();
@@ -41,7 +44,7 @@ public static class SecurityHeaders
                 && !HttpMethods.IsOptions(context.Request.Method);
 
             if (isWrite
-                && context.Request.Path.StartsWithSegments("/api/admin")
+                && (context.Request.Path.StartsWithSegments("/api/admin") || context.Request.Path.StartsWithSegments("/api/account"))
                 && context.Request.Headers["X-Requested-With"] != "noir-admin")
             {
                 context.Response.StatusCode = StatusCodes.Status400BadRequest;

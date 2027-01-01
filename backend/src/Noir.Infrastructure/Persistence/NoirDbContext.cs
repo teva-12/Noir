@@ -15,6 +15,8 @@ public class NoirDbContext : DbContext, INoirDbContext
     public DbSet<OrderItem> OrderItems => Set<OrderItem>();
     public DbSet<AdminUser> AdminUsers => Set<AdminUser>();
     public DbSet<StoreSettings> Settings => Set<StoreSettings>();
+    public DbSet<ProductImage> ProductImages => Set<ProductImage>();
+    public DbSet<Customer> Customers => Set<Customer>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -24,6 +26,10 @@ public class NoirDbContext : DbContext, INoirDbContext
             product.Property(p => p.Category).HasConversion<string>().HasMaxLength(20);
             product.Property(p => p.UnitPrice).HasPrecision(18, 2);
             product.HasIndex(p => p.DesignNumber).IsUnique();
+            product.Property(p => p.Description).HasMaxLength(800);
+            product.Property(p => p.Signature).HasMaxLength(240);
+            product.Property(p => p.Colour).HasMaxLength(40);
+            product.Property(p => p.Badge).HasConversion<string>().HasMaxLength(20);
             // A concurrent update must never push stock below zero, even if application code is wrong.
             product.ToTable(t => t.HasCheckConstraint("CK_Products_Stock", "[StockQuantity] >= 0"));
         });
@@ -50,6 +56,30 @@ public class NoirDbContext : DbContext, INoirDbContext
             order.Property(o => o.Total).HasPrecision(18, 2);
         });
 
+        modelBuilder.Entity<Customer>(customer =>
+        {
+            customer.HasIndex(c => c.Email).IsUnique();
+            customer.HasIndex(c => c.GoogleSubject).IsUnique().HasFilter("[GoogleSubject] IS NOT NULL");
+            customer.Property(c => c.Email).HasMaxLength(200).IsRequired();
+            customer.Property(c => c.Name).HasMaxLength(80).IsRequired();
+            customer.Property(c => c.PasswordHash).HasMaxLength(200);
+            customer.Property(c => c.GoogleSubject).HasMaxLength(64);
+            customer.Property(c => c.ResetTokenHash).HasMaxLength(64);
+        });
+
+        modelBuilder.Entity<Order>()
+            .HasOne(o => o.Customer)
+            .WithMany()
+            .HasForeignKey(o => o.CustomerId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        modelBuilder.Entity<ProductImage>(image =>
+        {
+            image.Property(i => i.ContentType).HasMaxLength(40).IsRequired();
+            image.Property(i => i.Data).IsRequired();
+            image.HasOne(i => i.Product).WithMany(p => p.Images).HasForeignKey(i => i.ProductId).OnDelete(DeleteBehavior.Cascade);
+        });
+
         modelBuilder.Entity<OrderItem>(item =>
         {
             item.Property(i => i.ProductName).HasMaxLength(80).IsRequired();
@@ -66,6 +96,9 @@ public class NoirDbContext : DbContext, INoirDbContext
             settings.Property(s => s.InstaPayHandle).HasMaxLength(60).IsRequired();
             settings.Property(s => s.VodafoneCashNumber).HasMaxLength(20).IsRequired();
             settings.Property(s => s.DeliveryFee).HasPrecision(18, 2);
+            settings.Property(s => s.InstagramHandle).HasMaxLength(40).IsRequired();
+            settings.Property(s => s.TikTokHandle).HasMaxLength(40).IsRequired();
+            settings.Property(s => s.ContactEmail).HasMaxLength(120).IsRequired();
             settings.Property(s => s.ClosedMessage).HasMaxLength(200);
             settings.Property(s => s.Announcement).HasMaxLength(200);
         });

@@ -17,6 +17,9 @@ public class Order
     public string Street { get; set; } = string.Empty;
     public string? Notes { get; set; }
     public PaymentMethod PaymentMethod { get; set; }
+    public int? CustomerId { get; set; }
+    public Customer? Customer { get; set; }
+
     public OrderStatus Status { get; set; } = OrderStatus.Pending;
     public PaymentStatus PaymentStatus { get; set; } = PaymentStatus.Unpaid;
     public DateTime? PaidAt { get; set; }
