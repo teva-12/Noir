@@ -11,17 +11,18 @@ function upgrade(img,src){
 }
 function displayPhoto(img,view){
  const [src,,thumb]=view
- img.src=preview[thumb||src]
+ img.src=preview[thumb||src]||thumb||src
  upgrade(img,src)
 }
 const plate=([n,x,y,name])=>{
- const src='photos/'+n+'-square.webp'
- return '<span class="plate"><img alt="'+name+'" style="aspect-ratio:1" data-full="'+src+'" src="'+preview[src]+'"></span>'
+ const src=photoOf(n)
+ return '<span class="plate"><img alt="'+name+'" style="aspect-ratio:1" data-full="'+src+'" src="'+(preview[src]||src)+'"></span>'
 }
 const signatures={17:"A slim card holder with the bold colours of a favourite mixtape.",18:"A pink jewellery case for her, inspired by a handwritten summer mixtape.","2":"A vintage metal wallet for a personal style as rich as deep indigo.","4":"A vintage metal wallet that lets your playful side peek through.","5":"A vintage metal wallet that brings a touch of golden moonlight to your style.","9":"A vintage metal wallet that echoes the quiet elegance of your style.","12":"A vintage metal wallet for those who find elegance in a single brushstroke.","15":"A vintage metal wallet for those who make scarlet their signature.","16":"A vintage metal wallet that carries your evening style into daylight."}
-const signature=n=>signatures[n]
+const signature=n=>signatures[n]||''
 // Live price and stock from the store API (see api97.js). Until it answers, the built-in defaults below apply.
-const live={}
+const live={},custom={},catMap={17:'Card holder',18:'Jewellery case'}
+const photoOf=(n,kind='square')=>{const c=custom[n];return c&&c.images.length?c.images[0]:'photos/'+n+'-'+kind+'.webp'}
 const unitPrice=n=>live[n]?live[n].price:n===17?499:n===18?399:n===16?599:649
 const price=n=>{const amount=unitPrice(n);return '<span class="price">'+'EGP '+amount+'</span>'}
 const label=n=>'Style '+String(n).padStart(2,'0')
@@ -33,7 +34,7 @@ function duoHTML(){
  return `<section id="duo" aria-labelledby="duoTitle">
  <div class="duoIntro"><h2 id="duoTitle">Build Your Duo</h2>
  <p>Pick two different metal wallets for <strong>EGP 1,099</strong>.<br><small>Delivery · EGP ${deliveryFee} per order</small></p></div>
- <div class="duoList">${eligible.map(d=>`<button data-design="${d[0]}" aria-pressed="false" onclick="pick(${d[0]})"><span><img loading="lazy" alt="" src="photos/${d[0]}-square.webp"></span>${d[3]}</button>`).join('')}</div>
+ <div class="duoList">${eligible.map(d=>`<button data-design="${d[0]}" aria-pressed="false" onclick="pick(${d[0]})"><span><img loading="lazy" alt="" src="${photoOf(d[0])}"></span>${d[3]}</button>`).join('')}</div>
  <div class="duoBar"><div aria-live="polite" class="duoStatus"></div><button id="duoAdd" disabled onclick="addPair()">Add duo to bag</button></div></section>`
 }
 function openPair(){
@@ -77,7 +78,7 @@ function updatePair(){
 }
 function complements(lines){
  const t=totals(lines)
- return groups.wallets.map(n=>{
+ return groups.wallets.filter(inStock).map(n=>{
    const next=totals({...lines,[n]:(lines[n]||0)+1})
    return {n,extra:next.total-t.total,save:next.saving-t.saving,pairs:next.pairs}
  }).filter(o=>o.pairs>t.pairs)
@@ -99,7 +100,9 @@ function addSecond(n){
 }
 function suggestions(n){
  const related={15:[16,5,9],16:[15,9,4],9:[2,12,15],5:[12,4,15],12:[5,2,9],2:[9,12,5],4:[15,5,16],17:[15,16,9],18:[17,5,4]}
- return `<section class="suggestions"><h3>You May Also Like</h3><div>${related[n].filter(inStock).map(id=>`<button onclick="openWallet(${id})"><img alt="" loading="lazy" src="photos/${id}-square.webp">${byId(id)[3]}${price(id)}</button>`).join('')}</div></section>`
+ const ids=(related[n]||groups.wallets.filter(x=>x!==n&&(catMap[x]||'Metal wallet')===category(n)).slice(0,3)).filter(id=>byId(id)&&inStock(id))
+ if(!ids.length)return ''
+ return `<section class="suggestions"><h3>You May Also Like</h3><div>${ids.map(id=>`<button onclick="openWallet(${id})"><img alt="" loading="lazy" src="${photoOf(id)}">${byId(id)[3]}${price(id)}</button>`).join('')}</div></section>`
 }
 pairDialog.onclick=e=>{if(e.target===pairDialog)pairDialog.close()}
 function toggleRibbon(b){
@@ -111,8 +114,8 @@ function toggleRibbon(b){
 const el=id=>document.getElementById(id),drawer=el('drawer'),bagBox=el('bagBox')
 const byId=n=>data.find(d=>d[0]===n),names={all:'The Collection',new:'New Arrivals',best:'Best Sellers',wallets:'Metal Wallets',holders:'Card Holders',cases:'Jewellery Cases',illustrated:'Illustrated',abstract:'Abstract',saved:'Saved Pieces'}
 const groups={new:[17,18],best:[15,16,9],wallets:eligible.map(d=>d[0]),holders:[17],cases:[18],abstract:[2,9],illustrated:[15,5,12,4,16]}
-const colours={15:'Scarlet',5:'Sage & gold',9:'Charcoal',2:'Indigo',12:'Jade',4:'Turquoise',16:'Vermilion',17:'Red & teal',18:'Pink'}
-const category=n=>n===17?'Card holder':n===18?'Jewellery case':'Metal wallet'
+const colours=new Proxy({15:'Scarlet',5:'Sage & gold',9:'Charcoal',2:'Indigo',12:'Jade',4:'Turquoise',16:'Vermilion',17:'Red & teal',18:'Pink'},{get:(t,k)=>t[k]||''})
+const category=n=>catMap[n]||'Metal wallet'
 const icon=p=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`
 const bagIcon=icon('M4 7h16l1 14H3L4 7ZM8 10V6a4 4 0 0 1 8 0v4'),xIcon=icon('M5 5l14 14M5 19L19 5')
 const bars='<span class="bars"><i></i><i></i><i></i></span>'
@@ -150,7 +153,7 @@ function shop(k){
  })
 }
 function shopHTML(){
-return `<section class="departments" aria-label="Shop highlights"><button onclick="shop('new')"><img loading="lazy" decoding="async" alt="" src="photos/17-square.webp"><div><strong>New Arrivals</strong><span>Latest pieces${outArrow}</span></div></button><button onclick="shop('best')"><img loading="lazy" decoding="async" alt="" src="photos/15-square.webp"><div><strong>Best Sellers</strong><span>Top three${outArrow}</span></div></button></section>` +
+return `<section class="departments" aria-label="Shop highlights"><button onclick="shop('new')"><img loading="lazy" decoding="async" alt="" src="${photoOf(17)}"><div><strong>New Arrivals</strong><span>Latest pieces${outArrow}</span></div></button><button onclick="shop('best')"><img loading="lazy" decoding="async" alt="" src="${photoOf(15)}"><div><strong>Best Sellers</strong><span>Top three${outArrow}</span></div></button></section>` +
 `<main id="collection"><a class="homeLink" href="./">← Back to home</a><div class="row"><h2 id="shelf">The Collection</h2>${catalog?'<label class="stock95"><input type="checkbox" id="available95" onchange="choose(filter);drawRecent()"> In Stock Only</label>':''}<label class="sort">Sort by <select id="sorter" onchange="choose(filter)"><option value="default">Featured</option><option value="asc">Price ↑</option><option value="desc">Price ↓</option></select></label></div>
 <div class="controls">${['all','best','new','wallets','holders','cases','illustrated','abstract'].map(k=>`<button data-filter="${k}" onclick="choose('${k}')">${k==='all'?'All pieces':names[k]}</button>`).join('')}</div>
 <div class="grid" id="grid"></div><a class="allDesigns" href="?collection=all">View all designs <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12h19m-7-7 7 7-7 7"/></svg></a></main>${duoHTML()}`
@@ -218,7 +221,7 @@ function showBag(){
  const hint=promptSaving(complements(bag))
  const t=totals(bag)
  bagBox.innerHTML=`<div class="paneltop"><h2>Your bag (${t.count})</h2><button aria-label="Close bag" onclick="dismiss(bagBox)">${xIcon}</button></div>
- <div class="lines">${data.filter(d=>bag[d[0]]).map(([n,,,name])=>`<div class="line" data-piece="${n}"><img src="photos/${n}-square.webp" alt=""><div><h3>${name}</h3><small>${colours[n]} · ${money(unitPrice(n))} each</small>${stepper(n,bag[n])}</div><button class="remove" onclick="changeLine(${n},0)" aria-label="Remove ${name}">${xIcon}</button></div>`).join('')||'<p>Your bag is empty.</p>'}</div>
+ <div class="lines">${data.filter(d=>bag[d[0]]).map(([n,,,name])=>`<div class="line" data-piece="${n}"><img src="${photoOf(n)}" alt=""><div><h3>${name}</h3><small>${colours[n]} · ${money(unitPrice(n))} each</small>${stepper(n,bag[n])}</div><button class="remove" onclick="changeLine(${n},0)" aria-label="Remove ${name}">${xIcon}</button></div>`).join('')||'<p>Your bag is empty.</p>'}</div>
  <div class="summary">${t.count?`${hint?`<button class="dealHint" onclick="dismiss(bagBox,completeDuo)">${hint} →</button>`:''}
  ${t.saving?`<div>Subtotal <span>${money(t.subtotal)}</span></div><div class="discount"><strong>You save ${money(t.saving)}</strong><span>Duo × ${t.pairs}</span></div>`:''}
  <div>Delivery <span>${money(deliveryFee)}</span></div><div class="due">Total <b>${money(t.total+deliveryFee)}</b></div><small>Est. arrival ${deliveryWindow()} if confirmed today.<br>${payShort}</small>
@@ -277,19 +280,19 @@ function openWallet(n,keep=false,fromHistory=false){
  if(!keep)qty=1
  const base='photos/'+n
  const studio=[base+'-upright.webp','Studio · Digital mockup',base+'-square.webp']
- views=n===17||n===18?[studio,[base+'-front.webp',n===17?'Courage · Card holder':'Summer Mix · Pink case'],[base+'-detail.webp',n===17?'In hand · Cards extended':'Storage example · Gold case shown, pink sold here']]:[studio,['filled-case.webp','Cards and cash · Digital mockup']]
+ views=(custom[n]&&custom[n].images.length)?custom[n].images.map((u,i)=>[u,i?'Photo '+(i+1):current[3]]):n===17||n===18?[studio,[base+'-front.webp',n===17?'Courage · Card holder':'Summer Mix · Pink case'],[base+'-detail.webp',n===17?'In hand · Cards extended':'Storage example · Gold case shown, pink sold here']]:[studio,['filled-case.webp','Cards and cash · Digital mockup']]
  closeBtn=`<button class="close" aria-label="Close" onclick="this.closest('dialog').close()">${xIcon}</button>`
  const variants=groups.wallets.includes(n)?groups.wallets:[n]
  modal.setAttribute('aria-label',current[3])
  modal.innerHTML=closeBtn+`<div class="details"><div class="gallery"><div class="photoarea">
  <div class="slides">${views.map((v,i)=>`<button class="stage" aria-label="Enlarge ${v[1]}" onclick="slide=${i};zoom()"><img alt="${current[3]} · ${v[1]}"><span class="expand">${icon('M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6M7 10h6M10 7v6')}</span></button>`).join('')}</div>
  <button class="prev" aria-label="Previous image" onclick="showShot(slide-1)">‹</button><button class="next" aria-label="Next image" onclick="showShot(slide+1)">›</button></div>
- <div class="strip">${views.map(([src,name,thumb],i)=>`<button aria-label="${name}" onclick="showShot(${i})"><img src="${preview[thumb||src]}" alt=""></button>`).join('')}</div>
+ <div class="strip">${views.map(([src,name,thumb],i)=>`<button aria-label="${name}" onclick="showShot(${i})"><img src="${preview[thumb||src]||thumb||src}" alt=""></button>`).join('')}</div>
  <div class="shotName" aria-live="polite"></div></div>
  <div class="copy">${ribbon(n)}<div class="index">${category(n)} · ${label(n)}</div><h2>${current[3]}</h2>${price(n)}
  ${inStock(n)?`<div class="eta95"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11v11H8m-4 0H3V6m11 4h4l3 4v3h-1m-4 0h-2"/><circle cx="6" cy="17" r="2"/><circle cx="18" cy="17" r="2"/></svg><span>Est. delivery <b>${deliveryWindow()}</b> if confirmed today</span></div>`:''}
  <div class="variantTitle">Design &amp; colour &nbsp; <b>${colours[n]}</b></div>
- <div class="variants">${variants.map(id=>`<button aria-label="${byId(id)[3]}, ${colours[id]}" title="${byId(id)[3]}" aria-pressed="${id===n}" onclick="openWallet(${id},true)"><img loading="lazy" decoding="async" alt="" src="photos/${id}-square.webp"></button>`).join('')}</div>
+ <div class="variants">${variants.map(id=>`<button aria-label="${byId(id)[3]}, ${colours[id]}" title="${byId(id)[3]}" aria-pressed="${id===n}" onclick="openWallet(${id},true)"><img loading="lazy" decoding="async" alt="" src="${photoOf(id)}"></button>`).join('')}</div>
  ${inStock(n)?`<div class="quantity">Quantity <div id="qbox"></div></div>
  <div class="payLine">${payShort}</div><button class="order" id="addNow" onclick="addItem(${n},qty)"></button>
  <button class="direct" id="buyNow" onclick="startCheckout({[${n}]:qty})">Buy now</button><div class="shipNote">Delivery · ${money(deliveryFee)} per order</div>`:stockRequest(n)}

@@ -230,6 +230,18 @@ public class AdminService
     public const int MaxImagesPerProduct = 6;
     public const int MaxImageBytes = 3 * 1024 * 1024;
 
+    // Admin preview of a photo, including designs that are hidden from the shop.
+    public async Task<Noir.Application.Orders.ImageFile?> GetImageAsync(int design, int imageId, CancellationToken cancellationToken = default)
+    {
+        var image = await _db.ProductImages
+            .AsNoTracking()
+            .Where(i => i.Id == imageId && i.Product.DesignNumber == design)
+            .Select(i => new { i.Data, i.ContentType })
+            .FirstOrDefaultAsync(cancellationToken);
+
+        return image == null ? null : new Noir.Application.Orders.ImageFile(image.Data, image.ContentType);
+    }
+
     public async Task<int> AddImageAsync(int design, byte[] data, CancellationToken cancellationToken = default)
     {
         string contentType = DetectImageType(data)

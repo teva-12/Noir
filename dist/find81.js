@@ -32,7 +32,8 @@
    const step=answers.length
    host.dataset.step=step
    if(step===3){
-     const [id,title,copy]=profiles[match(answers)]
+     let [id,title,copy]=profiles[match(answers)]
+     if(!byId(id)||!inStock(id))id=groups.wallets.find(x=>byId(x)&&inStock(x))||id
      const name=byId(id)[3]
      panel.innerHTML=`<div class="findReveal"><div class="findEyebrow">Your match</div><h3 tabindex="-1">${title}</h3>
       <div class="findPiece"><button data-shop="${id}" aria-label="View ${name}"><img src="photos/${id}-square.webp" alt="${name}"></button>

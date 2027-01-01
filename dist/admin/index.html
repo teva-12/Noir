@@ -26,7 +26,7 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stro
 aside.side{background:var(--ink);color:#d9cbb4;display:flex;flex-direction:column;padding:24px 16px;position:sticky;top:0;height:100vh}
 aside.side .wm{height:20px;fill:var(--cream);margin:4px 10px 32px;display:block}
 nav.menu{display:flex;flex-direction:column;gap:4px}
-nav.menu button{display:flex;align-items:center;gap:12px;padding:11px 12px;border:0;background:none;border-radius:8px;cursor:pointer;color:inherit;text-align:left;font-weight:500}
+nav.menu button{white-space:nowrap;display:flex;align-items:center;gap:12px;padding:11px 12px;border:0;background:none;border-radius:8px;cursor:pointer;color:inherit;text-align:left;font-weight:500}
 nav.menu button:hover{background:#ffffff12}
 nav.menu button[aria-current=page]{background:var(--wine);color:var(--cream)}
 nav.menu .count{margin-left:auto;background:var(--gold);color:var(--ink);border-radius:99px;font-size:13px;font-weight:700;padding:0 8px;min-width:22px;text-align:center}
@@ -104,6 +104,38 @@ textarea.field{resize:vertical;min-height:80px}
 #toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:var(--cream);padding:12px 20px;border-radius:10px;z-index:40;font-weight:600;box-shadow:0 8px 24px #0004;max-width:90vw}
 #toast.err{background:var(--bad);color:#fff}
 
+/* Product cards */
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;padding:20px}
+.pcard{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:#fff;cursor:pointer;text-align:left;padding:0;display:flex;flex-direction:column}
+.pcard:hover{border-color:var(--wine)}
+.pcard .ph{aspect-ratio:1;background:#EEE7DA center/cover no-repeat;position:relative}
+.pcard .ph .pill{position:absolute;left:10px;top:10px}
+.pcard .pi{padding:12px 14px}.pcard .pi b{display:block}.pcard .pi span{display:block;color:var(--muted);font-size:14px}
+.pcard.hidden .ph{filter:grayscale(1) opacity(.55)}
+.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.photo{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#EEE7DA center/cover no-repeat;border:1px solid var(--line)}
+.photo .tag{position:absolute;left:6px;top:6px;background:var(--ink);color:var(--cream);border-radius:6px;padding:0 7px;font-size:13px}
+.photo .pa{position:absolute;right:6px;bottom:6px;display:flex;gap:6px}
+.photo .pa button{border:0;border-radius:8px;min-width:36px;min-height:36px;background:#fff;cursor:pointer;font-weight:700;box-shadow:0 1px 4px #0003}
+.dz{display:flex;align-items:center;justify-content:center;gap:8px;border:2px dashed var(--line);border-radius:10px;min-height:64px;color:var(--muted);cursor:pointer;font-weight:600}
+.dz:hover{border-color:var(--wine);color:var(--wine)}
+.frm label.f{display:block;margin-bottom:14px;font-weight:600}.frm .field{width:100%;margin-top:6px}
+.frm .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+/* Tables become stacked cards on phones, with every column still visible */
+@media(max-width:700px){
+ table.stack thead{display:none}
+ table.stack,table.stack tbody,table.stack tr,table.stack td{display:block;width:100%}
+ table.stack tr{border-bottom:1px solid var(--line);padding:12px 16px}
+ table.stack td{display:flex;justify-content:space-between;gap:16px;border:0;padding:4px 0;text-align:right}
+ table.stack td:before{content:attr(data-label);color:var(--muted);font-weight:600;text-align:left;flex:none}
+ table.stack td.num{text-align:right}
+ .toolbar .grow{min-width:100%}
+ .kv{grid-template-columns:90px 1fr}
+ .drawer .actions .two{grid-template-columns:1fr}
+ .frm .two{grid-template-columns:1fr}
+ .pgrid{grid-template-columns:repeat(2,1fr);padding:12px;gap:10px}
+ .form{padding:16px}
+}
 @media(max-width:900px){
  #app{grid-template-columns:1fr}
  aside.side{position:static;height:auto;flex-direction:row;align-items:center;gap:12px;padding:12px 16px;overflow-x:auto}
@@ -129,8 +161,8 @@ textarea.field{resize:vertical;min-height:80px}
   <svg class="wm" viewBox="0 0 544 100" role="img" aria-label="RAZZMN"><path fill-rule="evenodd" d="M48.9 100.0 60.0 100.0 60.0 91.2 39.1 55.1 39.2 55.0 39.6 54.9 40.0 54.8 40.3 54.7 40.7 54.6 41.0 54.5 41.3 54.4 41.7 54.3 42.0 54.1 42.4 54.0 42.7 53.9 43.1 53.7 43.4 53.6 43.7 53.4 44.1 53.3 44.4 53.1 44.7 52.9 45.0 52.8 45.4 52.6 45.7 52.4 46.0 52.2 46.3 52.1 46.6 51.9 46.9 51.7 47.2 51.5 47.6 51.3 47.9 51.1 48.2 50.9 48.5 50.7 48.8 50.4 49.0 50.2 49.3 50.0 49.6 49.8 49.9 49.5 50.2 49.3 50.5 49.1 50.7 48.8 51.0 48.6 51.3 48.3 51.5 48.1 51.8 47.8 52.1 47.5 52.3 47.3 52.6 47.0 52.8 46.7 53.1 46.5 53.3 46.2 53.5 45.9 53.8 45.6 54.0 45.3 54.2 45.0 54.4 44.8 54.7 44.5 54.9 44.2 55.1 43.9 55.3 43.6 55.5 43.2 55.7 42.9 55.9 42.6 56.1 42.3 56.2 42.0 56.4 41.7 56.6 41.4 56.8 41.0 56.9 40.7 57.1 40.4 57.3 40.1 57.4 39.7 57.6 39.4 57.7 39.1 57.9 38.7 58.0 38.4 58.1 38.0 58.3 37.7 58.4 37.3 58.5 37.0 58.6 36.7 58.7 36.3 58.8 36.0 58.9 35.6 59.0 35.2 59.1 34.9 59.2 34.5 59.3 34.2 59.4 33.8 59.5 33.5 59.5 33.1 59.6 32.7 59.7 32.4 59.7 32.0 59.8 31.7 59.8 31.3 59.8 30.9 59.9 30.6 59.9 30.2 59.9 29.8 60.0 29.5 60.0 29.1 60.0 28.7 60.0 28.4 60.0 28.0 60.0 28.0 60.0 27.6 60.0 27.3 60.0 26.9 60.0 26.5 59.9 26.2 59.9 25.8 59.9 25.4 59.8 25.1 59.8 24.7 59.8 24.3 59.7 24.0 59.7 23.6 59.6 23.3 59.5 22.9 59.5 22.5 59.4 22.2 59.3 21.8 59.2 21.5 59.1 21.1 59.0 20.8 58.9 20.4 58.8 20.0 58.7 19.7 58.6 19.3 58.5 19.0 58.4 18.7 58.3 18.3 58.1 18.0 58.0 17.6 57.9 17.3 57.7 16.9 57.6 16.6 57.4 16.3 57.3 15.9 57.1 15.6 56.9 15.3 56.8 15.0 56.6 14.6 56.4 14.3 56.2 14.0 56.1 13.7 55.9 13.4 55.7 13.1 55.5 12.8 55.3 12.4 55.1 12.1 54.9 11.8 54.7 11.5 54.4 11.2 54.2 11.0 54.0 10.7 53.8 10.4 53.5 10.1 53.3 9.8 53.1 9.5 52.8 9.3 52.6 9.0 52.3 8.7 52.1 8.5 51.8 8.2 51.5 7.9 51.3 7.7 51.0 7.4 50.7 7.2 50.5 6.9 50.2 6.7 49.9 6.5 49.6 6.2 49.3 6.0 49.0 5.8 48.8 5.6 48.5 5.3 48.2 5.1 47.9 4.9 47.6 4.7 47.2 4.5 46.9 4.3 46.6 4.1 46.3 3.9 46.0 3.8 45.7 3.6 45.4 3.4 45.0 3.2 44.7 3.1 44.4 2.9 44.1 2.7 43.7 2.6 43.4 2.4 43.1 2.3 42.7 2.1 42.4 2.0 42.0 1.9 41.7 1.7 41.3 1.6 41.0 1.5 40.7 1.4 40.3 1.3 40.0 1.2 39.6 1.1 39.2 1.0 38.9 0.9 38.5 0.8 38.2 0.7 37.8 0.6 37.5 0.5 37.1 0.5 36.7 0.4 36.4 0.3 36.0 0.3 35.7 0.2 35.3 0.2 34.9 0.2 34.6 0.1 34.2 0.1 33.8 0.1 33.5 0.0 33.1 0.0 32.7 0.0 32.4 0.0 32.0 0.0 14.0 0.0 0.0 0.0 0.0 100.0 14.0 100.0 14.0 56.0 23.4 56.0ZM32.4 14.0 32.5 14.0 32.7 14.0 32.9 14.0 33.1 14.0 33.3 14.1 33.5 14.1 33.6 14.1 33.8 14.1 34.0 14.1 34.2 14.2 34.4 14.2 34.6 14.2 34.7 14.3 34.9 14.3 35.1 14.3 35.3 14.4 35.4 14.4 35.6 14.5 35.8 14.5 36.0 14.6 36.2 14.6 36.3 14.7 36.5 14.7 36.7 14.8 36.8 14.9 37.0 14.9 37.2 15.0 37.4 15.1 37.5 15.1 37.7 15.2 37.9 15.3 38.0 15.4 38.2 15.4 38.4 15.5 38.5 15.6 38.7 15.7 38.8 15.8 39.0 15.9 39.2 16.0 39.3 16.1 39.5 16.2 39.6 16.3 39.8 16.4 39.9 16.5 40.1 16.6 40.2 16.7 40.4 16.8 40.5 16.9 40.7 17.0 40.8 17.1 41.0 17.2 41.1 17.4 41.2 17.5 41.4 17.6 41.5 17.7 41.6 17.8 41.8 18.0 41.9 18.1 42.0 18.2 42.2 18.4 42.3 18.5 42.4 18.6 42.5 18.8 42.6 18.9 42.8 19.0 42.9 19.2 43.0 19.3 43.1 19.5 43.2 19.6 43.3 19.8 43.4 19.9 43.5 20.1 43.6 20.2 43.7 20.4 43.8 20.5 43.9 20.7 44.0 20.8 44.1 21.0 44.2 21.2 44.3 21.3 44.4 21.5 44.5 21.6 44.6 21.8 44.6 22.0 44.7 22.1 44.8 22.3 44.9 22.5 44.9 22.6 45.0 22.8 45.1 23.0 45.1 23.2 45.2 23.3 45.3 23.5 45.3 23.7 45.4 23.8 45.4 24.0 45.5 24.2 45.5 24.4 45.6 24.6 45.6 24.7 45.7 24.9 45.7 25.1 45.7 25.3 45.8 25.4 45.8 25.6 45.8 25.8 45.9 26.0 45.9 26.2 45.9 26.4 45.9 26.5 45.9 26.7 46.0 26.9 46.0 27.1 46.0 27.3 46.0 27.5 46.0 27.6 46.0 27.8 46.0 28.0 46.0 28.2 46.0 28.4 46.0 28.5 46.0 28.7 46.0 28.9 46.0 29.1 45.9 29.3 45.9 29.5 45.9 29.6 45.9 29.8 45.9 30.0 45.8 30.2 45.8 30.4 45.8 30.6 45.7 30.7 45.7 30.9 45.7 31.1 45.6 31.3 45.6 31.4 45.5 31.6 45.5 31.8 45.4 32.0 45.4 32.2 45.3 32.3 45.3 32.5 45.2 32.7 45.1 32.8 45.1 33.0 45.0 33.2 44.9 33.4 44.9 33.5 44.8 33.7 44.7 33.9 44.6 34.0 44.6 34.2 44.5 34.4 44.4 34.5 44.3 34.7 44.2 34.8 44.1 35.0 44.0 35.2 43.9 35.3 43.8 35.5 43.7 35.6 43.6 35.8 43.5 35.9 43.4 36.1 43.3 36.2 43.2 36.4 43.1 36.5 43.0 36.7 42.9 36.8 42.8 37.0 42.6 37.1 42.5 37.2 42.4 37.4 42.3 37.5 42.2 37.6 42.0 37.8 41.9 37.9 41.8 38.0 41.6 38.2 41.5 38.3 41.4 38.4 41.2 38.5 41.1 38.6 41.0 38.8 40.8 38.9 40.7 39.0 40.5 39.1 40.4 39.2 40.2 39.3 40.1 39.4 39.9 39.5 39.8 39.6 39.6 39.7 39.5 39.8 39.3 39.9 39.2 40.0 39.0 40.1 38.8 40.2 38.7 40.3 38.5 40.4 38.4 40.5 38.2 40.6 38.0 40.6 37.9 40.7 37.7 40.8 37.5 40.9 37.4 40.9 37.2 41.0 37.0 41.1 36.8 41.1 36.7 41.2 36.5 41.3 36.3 41.3 36.2 41.4 36.0 41.4 35.8 41.5 35.6 41.5 35.4 41.6 35.3 41.6 35.1 41.7 34.9 41.7 34.7 41.7 34.6 41.8 34.4 41.8 34.2 41.8 34.0 41.9 33.8 41.9 33.6 41.9 33.5 41.9 33.3 41.9 33.1 42.0 32.9 42.0 32.7 42.0 32.5 42.0 32.4 42.0 32.2 42.0 32.0 42.0 14.0 42.0 14.0 14.0 32.0 14.0 32.2 14.0ZM86.9 100.0 101.6 100.0 125.0 23.8 148.4 100.0 163.1 100.0 132.3 0.0 117.7 0.0ZM190.0 0.0 190.0 14.0 227.3 14.0 195.4 86.0 190.0 86.0 190.0 100.0 248.0 100.0 248.0 86.0 210.7 86.0 242.6 14.0 248.0 14.0 248.0 0.0ZM274.0 0.0 274.0 14.0 311.3 14.0 279.4 86.0 274.0 86.0 274.0 100.0 332.0 100.0 332.0 86.0 294.7 86.0 326.6 14.0 332.0 14.0 332.0 0.0ZM358.0 100.0 372.0 100.0 372.0 34.6 391.8 80.0 397.0 80.0 407.0 80.0 412.2 80.0 432.0 34.6 432.0 100.0 446.0 100.0 446.0 2.5 446.0 0.0 431.8 0.0 402.0 68.5 372.2 0.0 358.0 0.0 358.0 2.5ZM486.0 26.0 528.9 100.0 544.0 100.0 544.0 98.1 544.0 0.0 530.0 0.0 530.0 74.0 487.1 0.0 472.0 0.0 472.0 1.9 472.0 100.0 486.0 100.0Z"/></svg>
   <nav class="menu" aria-label="Admin">
    <button data-tab="orders" aria-current="page"><svg class="i" viewBox="0 0 24 24"><path d="M6 2h12l2 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7z"/><path d="M4 7h16M9 11a3 3 0 0 0 6 0"/></svg>Orders<span class="count" id="pendingCount" hidden></span></button>
-   <button data-tab="products"><svg class="i" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>Products &amp; stock</button>
-   <button data-tab="settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Store settings</button>
+   <button data-tab="products"><svg class="i" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>Products</button>
+   <button data-tab="settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
   </nav>
   <div class="foot"><div id="who"></div><button id="logout"><svg class="i" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Sign out</button></div>
  </aside>
@@ -145,13 +177,13 @@ textarea.field{resize:vertical;min-height:80px}
      <select id="payFilter" class="field" aria-label="Payment status"><option value="">All payments</option><option>Unpaid</option><option>Paid</option><option>Refunded</option></select>
      <input id="search" class="field grow" type="search" placeholder="Search order number, name or phone">
     </div>
-    <div class="tableWrap"><table><thead><tr><th>Order</th><th>Customer</th><th>Area</th><th class="num">Items</th><th class="num">Total</th><th>Status</th><th>Payment</th></tr></thead><tbody id="orderRows"></tbody></table></div>
+    <div class="tableWrap"><table class="stack"><thead><tr><th>Order</th><th>Customer</th><th>Area</th><th class="num">Items</th><th class="num">Total</th><th>Status</th><th>Payment</th></tr></thead><tbody id="orderRows"></tbody></table></div>
    </div>
   </section>
 
   <section id="products" hidden>
-   <div class="pageHead"><div><h2>Products &amp; stock</h2><p>Hidden designs disappear from checkout. A new design also needs its photos added to the site files.</p></div></div>
-   <div class="card"><div class="tableWrap"><table><thead><tr><th>Style</th><th>Name</th><th>Price (EGP)</th><th>Stock</th><th>Visible</th><th></th></tr></thead><tbody id="productRows"></tbody></table></div></div>
+   <div class="pageHead"><div><h2>Products</h2><p>Add designs, edit details and photos, or hide a design from the shop.</p></div><button class="btn primary" id="addProduct"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add product</button></div>
+   <div class="card"><div class="pgrid" id="productGrid"></div></div>
   </section>
 
   <section id="settings" hidden>
@@ -185,8 +217,9 @@ const tone={Pending:'warn',Confirmed:'info',Shipped:'info',Delivered:'ok',Cancel
 
 async function api(path,method='GET',body){
  const options={method,headers:{Accept:'application/json'},credentials:'same-origin'}
- if(method!=='GET'){options.headers['Content-Type']='application/json';options.headers['X-Requested-With']='noir-admin'}
- if(body!==undefined)options.body=JSON.stringify(body)
+ if(method!=='GET')options.headers['X-Requested-With']='noir-admin'
+ if(body instanceof FormData)options.body=body
+ else if(body!==undefined){options.headers['Content-Type']='application/json';options.body=JSON.stringify(body)}
  const response=await fetch('/api/admin'+path,options)
  const json=(response.headers.get('content-type')||'').includes('json')?await response.json().catch(()=>null):null
  if(response.status===401&&path!=='/login'){showLogin();throw new Error('Please sign in again.')}
@@ -195,6 +228,7 @@ async function api(path,method='GET',body){
 }
 function el(tag,text,className){const e=document.createElement(tag);if(text!==undefined&&text!==null)e.textContent=text;if(className)e.className=className;return e}
 function td(tr,content,className){const c=document.createElement('td');if(className)c.className=className;if(content instanceof Node)c.append(content);else c.textContent=content;tr.append(c);return c}
+function labelCells(table){const heads=[...table.querySelectorAll('thead th')].map(h=>h.textContent);table.querySelectorAll('tbody tr').forEach(tr=>[...tr.children].forEach((c,i)=>{if(heads[i])c.dataset.label=heads[i]}))}
 function pill(text){return el('span',text,'pill '+(tone[text]||'mute'))}
 let toastTimer
 function toast(text,error){const t=$('#toast');t.textContent=text;t.className=error?'err':'';t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.hidden=true,error?6000:2600)}
@@ -254,6 +288,7 @@ function renderOrders(){
   td(tr,o.governorate);td(tr,o.itemCount,'num');td(tr,money(o.total),'num mono')
   td(tr,pill(o.status));td(tr,pill(o.paymentStatus));body.append(tr)
  }
+ if(list.length)labelCells(body.closest('table'))
  if(!list.length){const tr=el('tr'),c=td(tr,'');c.colSpan=7;const e=el('div',undefined,'empty');e.append(el('b',allOrders.length?'No orders match':'No orders yet'),el('span',allOrders.length?'Try another filter.':'New orders will appear here as soon as customers check out.'));c.append(e);body.append(tr)}
 }
 
@@ -341,23 +376,115 @@ async function openOrder(number){
 }
 
 /* ---------- Products ---------- */
+const CATEGORIES={MetalWallet:'Metal wallet',CardHolder:'Card holder',JewelleryCase:'Jewellery case'}
+const BADGES={None:'None',New:'New arrival',BestSeller:'Best seller'}
+const thumb=p=>p.imageIds.length?'/api/admin/products/'+p.design+'/images/'+p.imageIds[0]:'../photos/'+p.design+'-square.webp'
 async function loadProducts(quiet){
  try{
   products=await api('/products')
   if(quiet)return
-  const body=$('#productRows');body.replaceChildren()
+  const grid=$('#productGrid');grid.replaceChildren()
   for(const p of products){
-   const tr=el('tr');td(tr,String(p.design).padStart(2,'0'),'mono')
-   const name=el('input',undefined,'field');name.value=p.name;name.maxLength=80
-   const price=el('input',undefined,'field');price.type='number';price.min='1';price.step='1';price.value=p.price;price.style.width='7.5em'
-   const stock=el('input',undefined,'field');stock.type='number';stock.min='0';stock.step='1';stock.value=p.stock;stock.style.width='6em'
-   if(p.stock<=3)stock.classList.add('low')
-   const active=document.createElement('input');active.type='checkbox';active.checked=p.isActive;active.style.cssText='width:20px;height:20px;accent-color:#671E18'
-   const save=el('button','Save','btn')
-   save.onclick=async()=>{try{await api('/products/'+p.design,'PUT',{name:name.value,price:Number(price.value),stock:Number(stock.value),isActive:active.checked});stock.classList.toggle('low',Number(stock.value)<=3);toast('Saved '+name.value)}catch(err){fail(err)}}
-   td(tr,name);td(tr,price);td(tr,stock);td(tr,active);td(tr,save,'num');body.append(tr)
+   const card=el('button',undefined,'pcard'+(p.isActive?'':' hidden'));card.onclick=()=>openProduct(p.design)
+   const ph=el('div',undefined,'ph');ph.style.backgroundImage='url("'+thumb(p)+'")'
+   if(!p.isActive)ph.append(pill('Hidden'))
+   const info=el('div',undefined,'pi');info.append(el('b',p.name))
+   const line=el('span',money(p.price)+' · '+(p.stock>0?p.stock+' in stock':'Sold out'));if(p.stock<=3)line.classList.add('low')
+   info.append(line,el('span','Style '+String(p.design).padStart(2,'0')+' · '+CATEGORIES[p.category]));card.append(ph,info);grid.append(card)
   }
+  if(!products.length){const e=el('div',undefined,'empty');e.append(el('b','No products yet'),el('span','Add your first design.'));grid.append(e)}
  }catch(err){if(!quiet)fail(err)}
+}
+$('#addProduct').onclick=()=>openProduct(null)
+
+async function shrink(file){
+ const bmp=await createImageBitmap(file)
+ const k=Math.min(1,1600/Math.max(bmp.width,bmp.height))
+ const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k)
+ c.getContext('2d').drawImage(bmp,0,0,c.width,c.height)
+ const encode=(type,q)=>new Promise(r=>c.toBlob(r,type,q))
+ let blob=await encode('image/webp',.86)
+ if(!blob||blob.type!=='image/webp')blob=await encode('image/jpeg',.88)
+ if(blob.size>2.9*1024*1024)blob=await encode('image/jpeg',.7)
+ return blob
+}
+function openProduct(design){
+ const p=design===null?{design:null,name:'',category:'MetalWallet',price:649,stock:0,isActive:true,description:'',signature:'',colour:'',badge:'None',sortOrder:0,imageIds:[]}:products.find(x=>x.design===design)
+ const layer=$('#layer');layer.replaceChildren()
+ const scrim=el('div',undefined,'scrim');scrim.onclick=closeDrawer
+ const drawer=el('div',undefined,'drawer');drawer.setAttribute('role','dialog')
+ const head=el('header');const t=el('div');t.append(el('h3',design===null?'New product':p.name));if(design!==null)t.append(el('span','Style '+String(p.design).padStart(2,'0'),'sub'))
+ const x=el('button','✕','iconBtn');x.setAttribute('aria-label','Close');x.onclick=closeDrawer;head.append(t,x)
+ const body=el('div',undefined,'body')
+
+ // Photos (after the product exists)
+ const sp=el('section');sp.append(el('h4','Photos'))
+ if(design===null){sp.append(el('p','Save the product first, then add its photos.','sub'))}
+ else{
+  const grid=el('div',undefined,'photos')
+  p.imageIds.forEach((id,i)=>{
+   const ph=el('div',undefined,'photo');ph.style.backgroundImage='url("/api/admin/products/'+p.design+'/images/'+id+'")'
+   if(i===0)ph.append(el('span','Main','tag'))
+   const pa=el('div',undefined,'pa')
+   if(i>0){const f=el('button','★');f.title='Make main photo';f.onclick=async()=>{try{await api('/products/'+p.design+'/images/'+id+'/primary','POST');await loadProducts();openProduct(p.design)}catch(err){fail(err)}};pa.append(f)}
+   const d=el('button','✕');d.title='Delete photo';d.onclick=async()=>{if(!confirm('Delete this photo?'))return;try{await api('/products/'+p.design+'/images/'+id,'DELETE');await loadProducts();openProduct(p.design)}catch(err){fail(err)}};pa.append(d)
+   ph.append(pa);grid.append(ph)
+  })
+  sp.append(grid)
+  if(!p.imageIds.length)sp.append(el('p',p.design<=18?'Showing the built-in photos. Uploading photos replaces them.':'No photos yet.','sub'))
+  if(p.imageIds.length<6){
+   const dz=el('label','+ Add photos','dz');const input=document.createElement('input');input.type='file';input.accept='image/*';input.multiple=true;input.hidden=true
+   input.onchange=async()=>{
+    dz.textContent='Uploading…'
+    try{
+     for(const file of [...input.files].slice(0,6-p.imageIds.length)){
+      const blob=await shrink(file);const fd=new FormData();fd.append('file',blob,'photo.'+(blob.type==='image/webp'?'webp':'jpg'))
+      await api('/products/'+p.design+'/images','POST',fd)
+     }
+     toast('Photos added');await loadProducts();openProduct(p.design)
+    }catch(err){fail(err);dz.textContent='+ Add photos'}
+   }
+   dz.append(input);sp.append(dz)
+  }
+ }
+
+ // Details
+ const sd=el('section');sd.append(el('h4','Details'))
+ const f=el('form',undefined,'frm')
+ const field=(label,node,help)=>{const l=el('label',undefined,'f');l.append(document.createTextNode(label),node);if(help)l.append(el('small',help,'sub'));return l}
+ const input=(value,attrs={})=>{const i=el('input',undefined,'field');i.value=value;Object.assign(i,attrs);return i}
+ const name=input(p.name,{maxLength:80,required:true})
+ const sel=(opts,cur)=>{const s=document.createElement('select');s.className='field';for(const [k,v] of Object.entries(opts)){const o=el('option',v);o.value=k;o.selected=k===cur;s.append(o)}return s}
+ const category=sel(CATEGORIES,p.category),badge=sel(BADGES,p.badge)
+ const price=input(p.price,{type:'number',min:1,step:1,required:true}),stock=input(p.stock,{type:'number',min:0,step:1,required:true})
+ const colour=input(p.colour||'',{maxLength:40}),sortOrder=input(p.sortOrder,{type:'number',min:0,step:10})
+ const desc=el('textarea',undefined,'field');desc.value=p.description||'';desc.maxLength=800;desc.rows=4
+ const sig=el('textarea',undefined,'field');sig.value=p.signature||'';sig.maxLength=240;sig.rows=2
+ const vis=document.createElement('input');vis.type='checkbox';vis.checked=p.isActive;vis.style.cssText='width:20px;height:20px;accent-color:#671E18'
+ const visRow=el('label',undefined,'switch');visRow.append(vis,document.createTextNode(' Visible in the shop'))
+ const two1=el('div',undefined,'two');two1.append(field('Price (EGP)',price),field('Stock',stock))
+ const two2=el('div',undefined,'two');two2.append(field('Type',category),field('Label',badge))
+ f.append(field('Name',name),two1,two2,field('Colour',colour,'Shown next to the design name, e.g. Scarlet.'),field('Description',desc),field('Short line under the price',sig,'One sentence, e.g. "A vintage metal wallet for…"'))
+ if(design!==null)f.append(field('Position in the shop',sortOrder,'Lower numbers come first.'))
+ f.append(visRow)
+ const save=el('button',design===null?'Create product':'Save changes','btn primary block');save.type='submit';f.append(save)
+ f.onsubmit=async e=>{
+  e.preventDefault()
+  const payload={name:name.value,category:category.value,price:Number(price.value),stock:Number(stock.value),colour:colour.value,description:desc.value,signature:sig.value,badge:badge.value}
+  try{
+   if(design===null){const r=await api('/products','POST',payload);toast('Created. Now add its photos.');await loadProducts();openProduct(r.design);return}
+   await api('/products/'+p.design,'PUT',{...payload,sortOrder:Number(sortOrder.value),isActive:vis.checked})
+   toast('Saved '+name.value);await loadProducts();openProduct(p.design)
+  }catch(err){fail(err)}
+ }
+ sd.append(f)
+ body.append(sp,sd)
+ if(design!==null){
+  const sx=el('section');const del=el('button','Delete product','btn danger block')
+  del.onclick=async()=>{if(!confirm('Delete "'+p.name+'" for good? To keep it, hide it instead.'))return;try{await api('/products/'+p.design,'DELETE');closeDrawer();toast('Deleted');loadProducts()}catch(err){fail(err)}}
+  sx.append(del,el('p','A design that already has orders cannot be deleted. Hide it instead.','sub'));body.append(sx)
+ }
+ drawer.append(head,body);layer.append(scrim,drawer);document.addEventListener('keydown',escClose)
 }
 
 /* ---------- Settings ---------- */

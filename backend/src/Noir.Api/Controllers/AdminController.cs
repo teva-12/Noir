@@ -190,6 +190,14 @@ public class AdminController : ControllerBase
         return Ok(await _admin.ListProductsAsync(cancellationToken));
     }
 
+    [HttpGet("products/{design:int}/images/{imageId:int}")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> GetImage(int design, int imageId, CancellationToken cancellationToken)
+    {
+        var image = await _admin.GetImageAsync(design, imageId, cancellationToken);
+        return image == null ? NotFound() : File(image.Data, image.ContentType);
+    }
+
     [HttpPost("products")]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> CreateProduct(CreateProductRequest request, CancellationToken cancellationToken)

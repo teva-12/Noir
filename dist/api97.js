@@ -41,17 +41,43 @@ const noirApi={
 
 ;(async()=>{
  const list=await noirApi.products()
- if(!Array.isArray(list))return
+ if(!Array.isArray(list)||!list.length)return
  const known=new Map(list.map(p=>[p.design,p]))
  let changed=false
+
+ // Admin-created designs and edited content come from the API; built-in photos stay as they are.
+ const catalogBefore=JSON.stringify([data,Object.keys(custom).filter(k=>custom[k].images.length).map(k=>custom[k].images)])
+ const kinds={MetalWallet:'Metal wallet',CardHolder:'Card holder',JewelleryCase:'Jewellery case'}
+ for(const p of list){
+  let row=byId(p.design)
+  if(!row){row=[p.design,0,0,p.name,p.description||''];data.push(row)}
+  row[3]=p.name;if(p.description)row[4]=p.description
+  if(p.colour)colours[p.design]=p.colour
+  if(p.signature)signatures[p.design]=p.signature
+  catMap[p.design]=kinds[p.category]||'Metal wallet'
+  custom[p.design]={images:(p.imageIds||[]).map(id=>'/api/products/'+p.design+'/images/'+id)}
+ }
+ // Designs the admin removed or hid disappear from the shop.
+ for(let i=data.length-1;i>=0;i--)if(!known.has(data[i][0]))data.splice(i,1)
+ data.sort((x,y)=>(known.get(x[0])?.sortOrder??0)-(known.get(y[0])?.sortOrder??0))
+ const active=data.map(d=>d[0])
+ groups.wallets.length=0;groups.wallets.push(...active.filter(n=>catMap[n]==='Metal wallet'))
+ groups.holders.length=0;groups.holders.push(...active.filter(n=>catMap[n]==='Card holder'))
+ groups.cases.length=0;groups.cases.push(...active.filter(n=>catMap[n]==='Jewellery case'))
+ groups.new.length=0;groups.new.push(...list.filter(p=>p.badge==='New').map(p=>p.design))
+ groups.best.length=0;groups.best.push(...list.filter(p=>p.badge==='BestSeller').map(p=>p.design))
+ groups.illustrated=groups.illustrated.filter(n=>known.has(n))
+ groups.abstract=groups.abstract.filter(n=>known.has(n))
  for(const [n] of data){
   const before=[unitPrice(n),inStock(n)]
   const product=known.get(n)
-  live[n]=product?{price:product.price,inStock:product.inStock}:{price:unitPrice(n),inStock:false}
+  live[n]={price:product.price,inStock:product.inStock}
   if(before[0]!==live[n].price||before[1]!==live[n].inStock)changed=true
  }
+ eligible.length=0;eligible.push(...data.filter(d=>groups.wallets.includes(d[0])&&inStock(d[0])))
+ if(catalogBefore!==JSON.stringify([data,Object.keys(custom).filter(k=>custom[k].images.length).map(k=>custom[k].images)]))changed=true
  if(!changed)return
- for(const n of Object.keys(bag))if(!inStock(+n))delete bag[n]
+ for(const n of Object.keys(bag))if(!known.has(+n)||!inStock(+n))delete bag[n]
  render()
 })()
 
