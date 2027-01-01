@@ -970,7 +970,6 @@ body{font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
 @media(max-width:760px){
  body{font-size:16px}
  .ribbon .deal{font-size:15px;gap:10px}
- .ribbon .deal small{display:none}
  .designBadge,.item .designBadge{font-size:13px!important;padding:5px 8px}
  .itemtype{font-size:14px!important}
  .findWrap{grid-template-columns:1fr}
@@ -983,3 +982,33 @@ body{font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
 .logo svg.wordmark98{height:22px}
 
 #announce{background:#dfb77e;color:#170e0c;text-align:center;font:600 15px/1.4 var(--ui);padding:10px 16px}
+
+/* Account dialog */
+.account99{display:inline-flex;align-items:center;gap:8px;background:none;border:0;cursor:pointer;color:inherit;font:inherit}
+.account99 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6}
+#account99{width:min(440px,94%);max-height:92vh;border:0;border-radius:4px;padding:0;background:#f6f0e4;color:#301a16}
+#account99::backdrop{background:#170e0ca6}
+.acc99{padding:40px 32px 32px}
+.acc99 h2{font:400 34px/1.1 "DM Serif Display",Georgia,serif;margin:0 0 16px;letter-spacing:-.02em}
+.acc99 .sub99{font:700 15px/1.4 Manrope,Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;margin:24px 0 10px}
+.acc99 .accNote{color:#6a4a3c;margin:0 0 16px}
+.f99{display:block;margin-bottom:16px}.f99 span{display:block;font-weight:600;margin-bottom:6px;font-size:15px}
+.f99 input{width:100%;min-height:48px;padding:0 14px;border:1px solid #b9a68f;border-radius:2px;background:#fff;font:inherit;color:inherit}
+.f99 input:focus{outline:2px solid #671e18;outline-offset:1px}
+.hint99{display:block;color:#6a4a3c;font-size:14px;margin:-8px 0 14px}
+.accError{color:#b3261e;min-height:1.4em;margin-bottom:8px;font-weight:600}
+.okNote99{font-weight:700;color:#1e7a48}
+.acc99 .order{width:100%}
+.linkBtn99{background:none;border:0;padding:6px 0;color:#671e18;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.swap99{text-align:center;margin:14px 0 0}
+.or99{display:flex;align-items:center;gap:12px;margin:20px 0;color:#6a4a3c}.or99:before,.or99:after{content:"";flex:1;height:1px;background:#cdbda6}
+#g99{display:flex;justify-content:center;min-height:44px}
+.ord99{background:#fff;border:1px solid #ddd0bb;padding:14px 16px;margin-bottom:12px}
+.ordHead99{display:flex;justify-content:space-between;gap:12px;margin-bottom:8px}
+.ordLines99{color:#4d3830;margin-bottom:10px}.ordFoot99{display:flex;justify-content:space-between;font-weight:700}
+.st99{font-weight:700;font-size:14px;padding:2px 10px;border-radius:99px;background:#fbefd5;color:#9a5b00}
+.st99.Confirmed,.st99.Shipped{background:#e3edf7;color:#27527a}.st99.Delivered{background:#e3f3e9;color:#1e7a48}.st99.Cancelled{background:#fbe4e1;color:#b3261e}
+.accActions99{display:grid;gap:10px;margin-top:20px}
+.toast99{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#170e0c;color:#fff3dc;padding:12px 20px;border-radius:8px;z-index:9999;font-weight:600}
+.tools .account99 span{font-size:16px}
+@media(max-width:760px){.tools .account99 span{display:none}.account99{width:40px;justify-content:center}.acc99{padding:36px 20px 24px}}

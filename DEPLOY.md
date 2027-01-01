@@ -32,3 +32,12 @@ Visual Studio → Publish على Noir.Api بنمط Release (WebDeploy من بر�
 - الصفحة الرئيسية تعرض الأسعار من الـ API
 - اطلب تجريبياً، وتأكد من ظهوره في `/admin/` ثم ألغه
 - `/privacy.html` و `/robots.txt` يفتحوا
+
+## حسابات العملاء، جوجل، ونسيت الباسورد
+
+1. Migration جديد (جداول Customers و ProductImages + أعمدة جديدة): من Package Manager Console (Default project = Noir.Infrastructure):
+   `Add-Migration CustomersAndCatalog` ثم `Update-Database`
+2. الإيميل (Gmail SMTP): فعّل التحقق بخطوتين على razzmn26@gmail.com وأنشئ App Password، وحطهم في إعدادات الاستضافة أو user secrets:
+   `Email:User` = razzmn26@gmail.com ، `Email:Password` = App Password ، (اختياري) `Email:From`
+3. تسجيل جوجل: Google Cloud Console ← OAuth Client (Web) ← Authorized JavaScript origins = دومين الموقع، وحط الـ Client ID في `Google:ClientId`. من غيره الزر بيختفي.
+4. صور المنتجات بتتخزن في قاعدة البيانات (حد أقصى 3MB للصورة، 6 لكل منتج).

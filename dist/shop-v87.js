@@ -124,7 +124,7 @@ const catalog=Object.hasOwn(names,catalogKey)
 document.documentElement.classList.toggle('catalog',catalog)
 if(catalog)filter=catalogKey
 function headerHTML(){
-return `<header><div class="left"><button class="menu" id="hamburger" aria-controls="drawer" aria-expanded="false" aria-label="Menu" onclick="openMenu()">${bars}<span>Menu</span></button><button onclick="shop('all')">Shop all</button><button onclick="openPair()">Sale</button></div>${logo}<div class="tools"><button class="save" aria-label="Saved pieces" onclick="shop('saved')">${heart}<span>Saved (<b id="count">${saved.length}</b>)</span></button><button class="bagButton" onclick="showBag()" aria-label="Shopping bag">${bagIcon}<b id="bagCount">0</b></button></div></header>`
+return `<header><div class="left"><button class="menu" id="hamburger" aria-controls="drawer" aria-expanded="false" aria-label="Menu" onclick="openMenu()">${bars}<span>Menu</span></button><button onclick="shop('all')">Shop all</button><button onclick="openPair()">Sale</button></div>${logo}<div class="tools"><button class="account99" aria-label="Account" onclick="openAccount()"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4-6.5 8-6.5s7 2 8 6.5"/></svg><span id="accountLabel99">Account</span></button><button class="save" aria-label="Saved pieces" onclick="shop('saved')">${heart}<span>Saved (<b id="count">${saved.length}</b>)</span></button><button class="bagButton" onclick="showBag()" aria-label="Shopping bag">${bagIcon}<b id="bagCount">0</b></button></div></header>`
 }
 function openMenu(){
  el('hamburger').setAttribute('aria-expanded','true')
