@@ -23,7 +23,7 @@ function syncAccountButton(){
  const label=document.getElementById('accountLabel99');if(label)label.textContent=customer?customer.name.split(' ')[0]:'Sign in'
 }
 const accountRender=render
-render=function(){accountRender();mountFind();syncAccountButton()}
+render=function(){accountRender();mountFind();mountArrival();syncAccountButton()}
 
 function accountShell(title,inner,note){
  accountDialog.innerHTML=`<button class="close" aria-label="Close" onclick="accountDialog.close()">${xIcon}</button><div class="acc99"><h2>${title}</h2>${note?`<p class="accNote">${note}</p>`:''}${inner}</div>`

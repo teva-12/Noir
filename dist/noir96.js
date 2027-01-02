@@ -886,7 +886,7 @@ function syncAccountButton(){
  const label=document.getElementById('accountLabel99');if(label)label.textContent=customer?customer.name.split(' ')[0]:'Sign in'
 }
 const accountRender=render
-render=function(){accountRender();mountFind();syncAccountButton()}
+render=function(){accountRender();mountFind();mountArrival();syncAccountButton()}
 
 function accountShell(title,inner,note){
  accountDialog.innerHTML=`<button class="close" aria-label="Close" onclick="accountDialog.close()">${xIcon}</button><div class="acc99"><h2>${title}</h2>${note?`<p class="accNote">${note}</p>`:''}${inner}</div>`
@@ -1564,7 +1564,12 @@ function pinch(box,full=false){
 
 ;
 /* arrival87.js */
-(()=>{
+// render() replaces the whole page, so this is mounted again after every render. The intro plays only the first time.
+let arrivalPlayed=false,arrivalAbort=null
+function mountArrival(){
+ arrivalAbort?.abort()
+ arrivalAbort=new AbortController()
+ const {signal}=arrivalAbort
  const scene=document.querySelector('.arrival')
  if(catalog||!scene||!window.PointerEvent||!CSS.supports('width','1cqh')||!CSS.supports('clip-path','polygon(0 0,100% 0,100% 100%)'))return
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
@@ -1702,8 +1707,8 @@ function pinch(box,full=false){
    if(opened&&(closePress||e.detail===0))toggle(opened)
    closePress=false
  }
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&opened)toggle(opened)})
- document.addEventListener('pointerdown',e=>{if(opened&&!scene.contains(e.target))toggle(opened)})
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&opened)toggle(opened)},{signal})
+ document.addEventListener('pointerdown',e=>{if(opened&&!scene.contains(e.target))toggle(opened)},{signal})
 
  function release(e){
    if(!active||(e?.pointerId!=null&&e.pointerId!==active.id))return
@@ -1783,17 +1788,19 @@ function pinch(box,full=false){
    }
    grip.onpointerup=grip.onpointercancel=grip.onlostpointercapture=release
  }
- window.addEventListener('blur',release)
- window.addEventListener('resize',release)
- document.addEventListener('visibilitychange',()=>{if(document.hidden)release()})
+ window.addEventListener('blur',release,{signal})
+ window.addEventListener('resize',release,{signal})
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)release()},{signal})
  function settle(){
    scene.classList.remove('preparing','playing')
    if(scene.classList.contains('landed'))return
    scene.classList.add('landed')
    if(window.requestIdleCallback)requestIdleCallback(queueInteriors,{timeout:1200});else setTimeout(queueInteriors,100)
  }
- const animate=!reduced.matches&&(!location.hash||location.hash==='#top')
+ const animate=!arrivalPlayed&&!reduced.matches&&(!location.hash||location.hash==='#top')
+ arrivalPlayed=true
  if(animate)scene.classList.add('preparing')
+ else settle()
  const fallback=setTimeout(settle,1600)
  const files=mobile.matches?['hero-mobile-v41.webp','leather-small67.webp']:['hero-wide-v41.webp','leather67.webp']
  Promise.all(files.map(src=>{
@@ -1807,8 +1814,9 @@ function pinch(box,full=false){
    scene.classList.replace('preparing','playing')
    setTimeout(settle,1600)
  }).catch(settle)
- reduced.addEventListener('change',()=>{release();if(scene.classList.contains('playing'))settle()})
-})()
+ reduced.addEventListener('change',()=>{release();if(scene.classList.contains('playing'))settle()},{signal})
+}
+mountArrival()
 
 ;
 /* persona99.js */
