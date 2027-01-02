@@ -1604,7 +1604,7 @@ function mountArrival(){
  }
  sound.className='soundToggle'
  soundIcon()
- if(Engine)scene.append(sound)
+// The sound toggle is not shown; the impact sounds only play after the visitor drags a wallet.
  function unlock(){
    if(!Engine||muted)return
    try{
