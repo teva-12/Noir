@@ -15,6 +15,12 @@ public class RegisterRequest
     public string Name { get; set; } = string.Empty;
     public string Email { get; set; } = string.Empty;
     public string Password { get; set; } = string.Empty;
+    public string? Persona { get; set; }
+}
+
+public class PersonaRequest
+{
+    public string? Persona { get; set; }
 }
 
 public class CustomerLoginRequest
@@ -68,7 +74,7 @@ public class AccountController : ControllerBase
     {
         try
         {
-            var profile = await _accounts.RegisterAsync(request.Name, request.Email, request.Password, cancellationToken);
+            var profile = await _accounts.RegisterAsync(request.Name, request.Email, request.Password, request.Persona, cancellationToken);
             await SignInAsync(profile);
             return Ok(profile);
         }
@@ -178,6 +184,20 @@ public class AccountController : ControllerBase
     {
         var profile = await _accounts.GetAsync(CurrentId(), cancellationToken);
         return profile == null ? Unauthorized() : Ok(profile);
+    }
+
+    [HttpPut("persona")]
+    [Authorize(AuthenticationSchemes = Scheme)]
+    public async Task<IActionResult> SetPersona(PersonaRequest request, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return Ok(await _accounts.SetPersonaAsync(CurrentId(), request.Persona, cancellationToken));
+        }
+        catch (StoreException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
     }
 
     [HttpGet("orders")]

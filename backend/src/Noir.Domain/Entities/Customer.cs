@@ -18,5 +18,8 @@ public class Customer
     public DateTime? ResetTokenExpiresAt { get; set; }
     public DateTime? ResetRequestedAt { get; set; }
 
+    // Which of the storefront's personalities the shopper picked ("rebel", "minimalist", ...); see Personas.
+    public string? Persona { get; set; }
+
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }

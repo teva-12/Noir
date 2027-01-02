@@ -238,4 +238,31 @@ public class AccountServiceTests : IDisposable
         Assert.Null(await orders.TrackAsync(number, "01099999999"));
         Assert.Null(await orders.TrackAsync("RZ-NOTREAL123", "01012345678"));
     }
+
+    [Fact]
+    public async Task A_personality_is_saved_at_registration_and_can_be_changed_or_cleared()
+    {
+        using var context = _db.NewContext();
+        var service = Service(context);
+
+        var profile = await service.RegisterAsync("Mona", "mona@example.com", "longenough1", " Night-Owl ");
+        Assert.Equal("night-owl", profile.Persona);
+
+        Assert.Equal("rebel", (await service.SetPersonaAsync(profile.Id, "rebel")).Persona);
+        Assert.Equal("rebel", (await service.GetAsync(profile.Id))!.Persona);
+        Assert.Null((await service.SetPersonaAsync(profile.Id, "")).Persona);
+    }
+
+    [Fact]
+    public async Task An_unknown_personality_is_refused()
+    {
+        using var context = _db.NewContext();
+        var service = Service(context);
+
+        await Assert.ThrowsAsync<StoreException>(() => service.RegisterAsync("Mona", "mona@example.com", "longenough1", "wizard"));
+
+        var profile = await service.RegisterAsync("Mona", "mona@example.com", "longenough1");
+        Assert.Null(profile.Persona);
+        await Assert.ThrowsAsync<StoreException>(() => service.SetPersonaAsync(profile.Id, "wizard"));
+    }
 }

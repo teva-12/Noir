@@ -92,3 +92,45 @@ body{font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
 .toast99{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#170e0c;color:#fff3dc;padding:12px 20px;border-radius:8px;z-index:9999;font-weight:600}
 .tools .account99 span{font-size:16px}
 @media(max-width:760px){.tools .account99 span{display:none}.account99{width:40px;justify-content:center}.acc99{padding:36px 20px 24px}}
+
+/* Personality: sign-up quiz, reveal, account card */
+.findPanel .findSave{display:inline-block;margin-top:10px;min-height:44px;padding:0 4px;background:none;border:0;color:inherit;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.pq99 h3{font:400 26px/1.2 "DM Serif Display",Georgia,serif;margin:10px 0 16px;outline:0}
+.pqStep99{display:flex;justify-content:space-between;align-items:center;font:700 13px/1 Manrope,Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#6a4a3c}
+.pqStep99 span{display:flex;gap:5px}.pqStep99 i{width:22px;height:3px;background:#d8c9b0}.pqStep99 i.lit{background:#671e18}
+.pqChoices99{display:grid;gap:10px}
+.pqChoices99 button{display:flex;align-items:center;gap:14px;min-height:56px;padding:10px 16px;text-align:left;background:#fff;border:1px solid #cdbda6;border-radius:2px;font:600 16px/1.3 Manrope,Arial,sans-serif;color:#301a16;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
+.pqChoices99 button:hover,.pqChoices99 button:focus-visible{background:#671e18;border-color:#671e18;color:#fff3dc;outline:0}
+.pqChoices99 button:active{transform:scale(.99)}
+.pqChoices99 svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6}
+.swatch99{width:22px;height:22px;flex:none;border-radius:50%;background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%);border:1px solid #0003}
+.pqNav99{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.pqNav99 button:disabled{opacity:.35;cursor:default;text-decoration:none}
+.pqDirect99{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px;padding-top:16px;border-top:1px solid #dccfb9}
+.pqDirect99 span{width:100%;font-size:14px;color:#6a4a3c}
+.pqDirect99 button{min-height:40px;padding:0 14px;background:none;border:1px solid #b9a68f;border-radius:99px;font:600 14px Manrope,Arial,sans-serif;color:#301a16;cursor:pointer}
+.pqDirect99 button:hover{border-color:#671e18;color:#671e18}
+
+.reveal99{position:relative;display:grid;justify-items:center;text-align:center;padding:8px 0 20px}
+.rays99{position:absolute;top:-6px;left:50%;width:300px;height:300px;margin-left:-150px;fill:none;stroke:#dfb77e;stroke-width:1.4;opacity:0;animation:raysIn99 .9s .1s forwards,spin99 60s linear infinite}
+.rays99 circle{stroke:#dfb77e55}
+.reveal99 img{position:relative;width:200px;height:200px;object-fit:cover;border-radius:50%;border:3px solid #dfb77e;box-shadow:0 14px 34px #0004;animation:pop99 .8s cubic-bezier(.2,1.4,.4,1) both}
+.reveal99 strong{position:relative;margin-top:18px;font:700 18px Manrope,Arial,sans-serif;animation:up99 .5s .45s both}
+.reveal99 p{position:relative;max-width:32ch;margin:8px 0 0;color:#4d3830;animation:up99 .5s .6s both}
+@keyframes pop99{from{opacity:0;transform:scale(.4) rotate(-14deg)}to{opacity:1;transform:none}}
+@keyframes up99{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes raysIn99{to{opacity:.9}}
+@keyframes spin99{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.reveal99 img,.reveal99 strong,.reveal99 p,.rays99{animation:none;opacity:1}}
+
+.persona99{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 6px;padding:12px;background:#fff;border:1px solid #ddd0bb;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.persona99 img{width:64px;height:64px;object-fit:cover;border-radius:50%;border:2px solid #dfb77e;flex:none}
+.persona99 span{display:grid;gap:2px}.persona99 small{color:#6a4a3c;font-size:13px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+.persona99 b{font:400 22px/1.2 "DM Serif Display",Georgia,serif}.persona99 em{font-style:normal;font-weight:700;color:#671e18;text-decoration:underline;text-underline-offset:3px}
+.persona99.empty{border-style:dashed;padding:16px}.persona99.empty small{text-transform:none;letter-spacing:0;font-weight:500;font-size:15px}
+.pqGrid99{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.pqCard99{display:grid;justify-items:center;gap:8px;padding:12px 8px;background:#fff;border:1px solid #cdbda6;font:inherit;color:inherit;cursor:pointer}
+.pqCard99 img{width:84px;height:84px;object-fit:cover;border-radius:50%;border:2px solid #dfb77e}
+.pqCard99 b{font:400 18px "DM Serif Display",Georgia,serif}
+.pqCard99.on,.pqCard99:hover{border-color:#671e18;box-shadow:0 0 0 1px #671e18}
+@media(max-width:760px){.rays99{width:260px;height:260px;margin-left:-130px}.reveal99 img{width:170px;height:170px}}

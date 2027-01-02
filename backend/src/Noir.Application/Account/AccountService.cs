@@ -7,7 +7,7 @@ using Noir.Domain.Entities;
 
 namespace Noir.Application.Account;
 
-public record CustomerProfile(int Id, string Email, string Name, bool HasPassword);
+public record CustomerProfile(int Id, string Email, string Name, bool HasPassword, string? Persona);
 
 public record CustomerOrderItem(string Name, int Quantity);
 
@@ -37,11 +37,12 @@ public class AccountService
         _clock = clock;
     }
 
-    public async Task<CustomerProfile> RegisterAsync(string name, string email, string password, CancellationToken cancellationToken = default)
+    public async Task<CustomerProfile> RegisterAsync(string name, string email, string password, string? persona = null, CancellationToken cancellationToken = default)
     {
         string cleanEmail = CleanEmail(email);
         string cleanName = CleanName(name);
         CheckPassword(password);
+        string? cleanPersona = CleanPersona(persona);
 
         if (await _db.Customers.AnyAsync(c => c.Email == cleanEmail, cancellationToken))
         {
@@ -53,6 +54,7 @@ public class AccountService
             Email = cleanEmail,
             Name = cleanName,
             PasswordHash = _hasher.Hash(password),
+            Persona = cleanPersona,
             CreatedAt = _clock.GetUtcNow().UtcDateTime
         };
 
@@ -101,6 +103,18 @@ public class AccountService
             customer.GoogleSubject = subject;
         }
 
+        await _db.SaveChangesAsync(cancellationToken);
+        return ToProfile(customer);
+    }
+
+    // An empty value clears the choice; anything else must be one of the storefront's personalities.
+    public async Task<CustomerProfile> SetPersonaAsync(int id, string? persona, CancellationToken cancellationToken = default)
+    {
+        string? clean = CleanPersona(persona);
+        var customer = await _db.Customers.FirstOrDefaultAsync(c => c.Id == id, cancellationToken)
+            ?? throw new StoreException("Account not found.");
+
+        customer.Persona = clean;
         await _db.SaveChangesAsync(cancellationToken);
         return ToProfile(customer);
     }
@@ -184,7 +198,18 @@ public class AccountService
             .ToList();
     }
 
-    private static CustomerProfile ToProfile(Customer c) => new(c.Id, c.Email, c.Name, c.PasswordHash != null);
+    private static CustomerProfile ToProfile(Customer c) => new(c.Id, c.Email, c.Name, c.PasswordHash != null, c.Persona);
+
+    private static string? CleanPersona(string? persona)
+    {
+        string value = (persona ?? string.Empty).Trim().ToLowerInvariant();
+        if (value.Length == 0)
+        {
+            return null;
+        }
+
+        return Personas.IsValid(value) ? value : throw new StoreException("Choose one of the personalities on the site.");
+    }
 
     private static string CleanEmail(string? email)
     {

@@ -863,7 +863,7 @@ const noirApi={
 /* account99.js */
 // Customer accounts: sign in, register, Google, forgot/reset password, order history and order tracking.
 // Guest checkout keeps working; an account only adds convenience.
-let customer=null,googleClientId=null,accountView='signin'
+let customer=null,googleClientId=null,accountView='signin',pendingPersona99=null,signup99=null
 const acc={
  async call(path,method='GET',body){
   const options={method,credentials:'same-origin',headers:{Accept:'application/json'}}
@@ -886,7 +886,7 @@ function syncAccountButton(){
  const label=document.getElementById('accountLabel99');if(label)label.textContent=customer?customer.name.split(' ')[0]:'Sign in'
 }
 const accountRender=render
-render=function(){accountRender();syncAccountButton()}
+render=function(){accountRender();mountFind();syncAccountButton()}
 
 function accountShell(title,inner,note){
  accountDialog.innerHTML=`<button class="close" aria-label="Close" onclick="accountDialog.close()">${xIcon}</button><div class="acc99"><h2>${title}</h2>${note?`<p class="accNote">${note}</p>`:''}${inner}</div>`
@@ -908,7 +908,11 @@ function mountGoogle(){
   const s=document.createElement('script');s.id='gsi99';s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=draw;document.head.append(s)
  }else document.getElementById('gsi99').addEventListener('load',draw)
 }
-function afterSignIn(){syncAccountButton();openAccount('account');toast99('Signed in')}
+async function afterSignIn(){
+ syncAccountButton()
+ if(pendingPersona99){const key=pendingPersona99;pendingPersona99=null;return savePersona99(key,'Signed in')}
+ openAccount('account');toast99('Signed in')
+}
 function toast99(text){const t=document.createElement('div');t.className='toast99';t.setAttribute('role','status');t.textContent=text;document.body.append(t);setTimeout(()=>t.remove(),2600)}
 
 async function openAccount(view){
@@ -917,6 +921,7 @@ async function openAccount(view){
  accountView=view
  if(view==='signin')return signinView()
  if(view==='register')return registerView()
+ if(view==='persona')return customer?personaPickView():signinView()
  if(view==='forgot')return forgotView()
  if(view==='reset')return resetView()
  if(view==='track')return trackView()
@@ -958,11 +963,113 @@ function signinView(){
 }
 function registerView(){
  accountShell('Create your account',`<form novalidate>${field99('Name','name','text','autocomplete="name" maxlength="80"')}${field99('Email','email','email','autocomplete="email"')}${field99('Password','password','password','autocomplete="new-password" minlength="8"')}
- <small class="hint99">At least 8 characters.</small><div class="accError" role="alert"></div><button class="order" type="submit">Create account</button></form>${googleBlock()}
+ <small class="hint99">At least 8 characters.</small><div class="accError" role="alert"></div><button class="order" type="submit">Continue</button></form>${googleBlock()}
  <p class="swap99">Already have an account? <button class="linkBtn99" onclick="openAccount('signin')">Sign in</button></p>`)
- bindForm(async v=>{customer=await acc.call('/register','POST',v);afterSignIn()})
+ const form=accountDialog.querySelector('form')
+ if(signup99)for(const k of ['name','email','password'])form.elements[k].value=signup99[k]||''
+ bindForm(async v=>{
+  if(v.name.trim().length<2)throw new Error('Enter your name.')
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.email.trim()))throw new Error('Enter a valid email address.')
+  if(v.password.length<8)throw new Error('The password needs at least 8 characters.')
+  signup99=v
+  pendingPersona99?signupReveal99(personaByKey(pendingPersona99)):signupQuiz99()
+ })
  mountGoogle()
 }
+// Step 2 of sign-up: the quiz from the homepage picks the shopper's personality, saved with the account.
+function signupQuiz99(){
+ personaQuiz99({
+  title:'Who are you?',note:'Three questions match you to a RΛZZMN. It is saved with your account and you can change it any time.',
+  onPick:signupReveal99,
+  extra:`<button class="linkBtn99" data-skip>Skip for now</button>`,onExtra:()=>createAccount99(null),
+  pick:signupReveal99
+ })
+}
+function signupReveal99(p){
+ personaReveal99(p,{confirm:'Create my account',onConfirm:()=>createAccount99(p.key),onAgain:()=>{pendingPersona99=null;signupQuiz99()}})
+}
+async function createAccount99(key,){
+ try{customer=await acc.call('/register','POST',{...signup99,persona:key});signup99=null;pendingPersona99=null;afterSignIn()}
+ catch(err){
+  registerView()
+  const form=accountDialog.querySelector('form');if(form)accountError(form,err.message)
+ }
+}
+
+const personaIcon99=(step,k)=>step===2
+ ?`<span class="swatch99" style="--a:${personaColours[k][0]};--b:${personaColours[k][1]}"></span>`
+ :`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${personaPaths[k]}"/></svg>`
+// Runs the three questions inside the dialog and hands the matched personality to onPick.
+function personaQuiz99({title,note,onPick,extra='',onExtra,pick}){
+ const answers=[]
+ const draw=()=>{
+  const step=answers.length
+  if(step===3)return onPick(personaFor(answers))
+  const [question,options,keys]=personaQuestions[step]
+  accountShell(title,`<div class="pq99"><div class="pqStep99">Question ${step+1} / 3<span aria-hidden="true">${[0,1,2].map(n=>`<i class="${n<=step?'lit':''}"></i>`).join('')}</span></div>
+   <h3 tabindex="-1">${question}</h3>
+   <div class="pqChoices99">${options.map((label,i)=>`<button type="button" data-k="${keys[i]}">${personaIcon99(step,keys[i])}<span>${label}</span></button>`).join('')}</div>
+   <div class="pqNav99"><button type="button" class="linkBtn99" data-back ${step?'':'disabled'}>← Back</button>${extra}</div>
+   ${pick?`<div class="pqDirect99"><span>Already know who you are?</span>${personas.map(p=>`<button type="button" data-p="${p.key}">${p.title.replace('The ','')}</button>`).join('')}</div>`:''}</div>`,step===0?note:'')
+  const box=accountDialog.querySelector('.pq99')
+  box.onclick=e=>{
+   const b=e.target.closest('button');if(!b)return
+   if(b.dataset.k!==undefined)answers.push(+b.dataset.k)
+   else if('back' in b.dataset)answers.pop()
+   else if('skip' in b.dataset)return onExtra()
+   else if(b.dataset.p)return pick(personaByKey(b.dataset.p))
+   else return
+   draw()
+  }
+  box.querySelector('h3').focus({preventScroll:true})
+ }
+ draw()
+}
+const personaRays99=Array.from({length:32},(_,i)=>`<path transform="rotate(${i*11.25} 100 100)" d="M100 40V${i%2?30:18}"/>`).join('')
+// The reveal: the matched piece rises out of a ring of rays.
+function personaReveal99(p,{confirm,onConfirm,onAgain}){
+ const id=personaPiece(p),piece=byId(id),name=piece?piece[3]:''
+ accountShell(p.title,`<div class="reveal99"><svg class="rays99" viewBox="0 0 200 200" aria-hidden="true">${personaRays99}<circle cx="100" cy="100" r="58"/></svg>
+  <img src="${photoOf(id,'square')}" alt="${esc99(name)}"><strong>${esc99(name)}</strong><p>${esc99(p.copy)}</p></div>
+  <div class="accError" role="alert"></div><button class="order" type="button" data-confirm>${confirm}</button>
+  <p class="swap99"><button class="linkBtn99" type="button" data-again>Not you? Retake the quiz</button></p>`,'Your match')
+ const root=accountDialog.querySelector('.acc99'),button=root.querySelector('[data-confirm]')
+ button.onclick=async()=>{button.disabled=true;try{await onConfirm()}finally{button.disabled=false}}
+ root.querySelector('[data-again]').onclick=onAgain
+}
+
+// Changing the personality later: pick one directly, or retake the quiz.
+function personaPickView(){
+ accountShell('Your personality',`<div class="pqGrid99">${personas.map(p=>{const id=personaPiece(p);return `<button type="button" class="pqCard99${customer?.persona===p.key?' on':''}" data-p="${p.key}"><img src="${photoOf(id,'square')}" alt=""><b>${p.title}</b></button>`}).join('')}</div>
+  <button class="cta" type="button" data-quiz>Take the quiz</button>
+  ${customer?.persona?'<p class="swap99"><button class="linkBtn99" type="button" data-clear>Remove my personality</button></p>':''}
+  <p class="swap99"><button class="linkBtn99" type="button" onclick="openAccount('account')">Back</button></p>`,'Choose the one that feels most like you.')
+ const root=accountDialog.querySelector('.acc99')
+ root.onclick=e=>{
+  const b=e.target.closest('button');if(!b)return
+  if(b.dataset.p)return savePersona99(b.dataset.p)
+  if('clear' in b.dataset)return savePersona99('')
+  if('quiz' in b.dataset)return accountQuiz99()
+ }
+}
+function accountQuiz99(){
+ personaQuiz99({title:'Find your RΛZZMN',note:'Three questions, one personality.',onPick:p=>personaReveal99(p,{confirm:'Save as my personality',onConfirm:()=>savePersona99(p.key),onAgain:accountQuiz99})})
+}
+async function savePersona99(key,message){
+ try{
+  customer=await acc.call('/persona','PUT',{persona:key});syncAccountButton()
+  openAccount('account');toast99(message||(key?'Saved: '+personaByKey(key).title:'Personality removed'))
+ }catch(err){
+  if(err.status===401){customer=null;syncAccountButton();pendingPersona99=key||null;return openAccount('signin')}
+  toast99(err.message)
+ }
+}
+// From the homepage quiz: signed-in shoppers save straight away, others are taken to sign up with it already chosen.
+function keepPersona99(key){
+ if(customer)return savePersona99(key)
+ pendingPersona99=key;signup99=null;openAccount('register')
+}
+
 function forgotView(){
  accountShell('Reset your password','<p>Enter your email and we will send you a link to choose a new password.</p>'+`<form novalidate>${field99('Email','email','email','autocomplete="username"')}<div class="accError" role="alert"></div><button class="order" type="submit">Email me a reset link</button></form>
  <p class="swap99"><button class="linkBtn99" onclick="openAccount('signin')">Back to sign in</button></p>`)
@@ -983,9 +1090,15 @@ const statusText99={Pending:'Received',Confirmed:'Confirmed',Shipped:'On its way
 const orderCard99=o=>`<div class="ord99"><div class="ordHead99"><b>${esc99(o.orderNumber)}</b><span class="st99 ${esc99(o.status)}">${statusText99[o.status]||esc99(o.status)}</span></div>
  <div class="ordLines99">${o.items.map(i=>`${i.quantity} × ${esc99(i.name)}`).join('<br>')}</div>
  <div class="ordFoot99"><span>${new Date(o.createdAt).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}</span><span>${o.paymentStatus==='Paid'?'Paid · ':''}${money(o.total)}</span></div></div>`
+function personaCard99(){
+ const p=customer.persona&&personaByKey(customer.persona)
+ if(!p)return `<button class="persona99 empty" type="button" onclick="openAccount('persona')"><span><b>Find your RΛZZMN</b><small>Take the quiz and we will remember your personality.</small></span></button>`
+ const id=personaPiece(p)
+ return `<button class="persona99" type="button" onclick="openAccount('persona')"><img src="${photoOf(id,'square')}" alt=""><span><small>Your personality</small><b>${p.title}</b><em>Change</em></span></button>`
+}
 async function accountHome(){
  if(!customer)return signinView()
- accountShell(`Hi, ${esc99(customer.name.split(' ')[0])}`,`<p class="accNote">${esc99(customer.email)}</p><h3 class="sub99">Your orders</h3><div id="orders99" class="orders99"><p>Loading…</p></div>
+ accountShell(`Hi, ${esc99(customer.name.split(' ')[0])}`,`<p class="accNote">${esc99(customer.email)}</p>${personaCard99()}<h3 class="sub99">Your orders</h3><div id="orders99" class="orders99"><p>Loading…</p></div>
  <div class="accActions99"><button class="cta" onclick="openAccount('track')">Track another order</button><button class="cta" onclick="signOut99()">Sign out</button></div>`)
  try{
   const list=await acc.call('/orders')
@@ -1698,25 +1811,39 @@ function pinch(box,full=false){
 })()
 
 ;
+/* persona99.js */
+// The quiz personalities. Shared by the "Find Your RΛZZMN" section and by customer accounts.
+const personas=[
+ {key:'rebel',design:15,title:'The Rebel',copy:'A scarlet flash and a cat with attitude. Nine Lives puts a little mischief in your pocket.'},
+ {key:'minimalist',design:9,title:'The Minimalist',copy:'You notice the finer details. Black Slate keeps the palette quiet and lets the texture do the talking.'},
+ {key:'romantic',design:5,title:'The Romantic',copy:'You have a soft spot for pieces with a story. Moon Maiden brings a golden crescent and Art Nouveau lines to your everyday carry.'},
+ {key:'night-owl',design:16,title:'The Night Owl',copy:'The city feels like yours after midnight. After Hours pairs an inky silhouette with a glow of vermilion.'}
+]
+const personaQuestions=[
+ ['Your perfect evening?',['A last-minute gig','A book and a coffee','Dinner by candlelight','A midnight drive'],[0,1,2,3]],
+ ['What feels most like you?',['Vintage silk and gold','A biker jacket and boots','Dark denim and silver','Clean lines, no logos'],[2,0,3,1]],
+ ['Pick your palette.',['Graphite & silver','Scarlet & black','Midnight & ember','Sage & gold'],[1,0,3,2]]
+]
+const personaColours=[['#cf3431','#181516'],['#403f43','#d8d6d1'],['#96a17c','#edbc65'],['#171c30','#ec623a']]
+const personaPaths=['M14 2 4 14h7l-1 8 10-13h-7z','M12 2 22 12 12 22 2 12z M12 7l5 5-5 5-5-5z','M12 21C8 18 2 14 2 8a5 5 0 0 1 10 0 5 5 0 0 1 10 0c0 6-6 10-10 13Z','M19 16A9 9 0 0 1 9 3a9.5 9.5 0 1 0 10 13ZM17 3v7m-3.5-3.5h7']
+// Two answers agreeing decide the personality; otherwise the middle answer does.
+const personaFor=a=>personas[a[0]===a[2]?a[0]:a[1]]
+const personaByKey=key=>personas.find(p=>p.key===key)
+// The wallet that stands for a personality; falls back to any wallet in stock if that design is hidden or sold out.
+function personaPiece(p){
+ let id=p.design
+ if(!byId(id)||!inStock(id))id=groups.wallets.find(x=>byId(x)&&inStock(x))||id
+ return id
+}
+
+;
 /* find81.js */
-(()=>{
+// Rebuilt after every full render, because render() replaces the whole page including this section.
+function mountFind(){
  if(catalog)return
  const host=document.getElementById('find-noir')
- const profiles=[
-   [15,'The Rebel','A scarlet flash and a cat with attitude. Nine Lives puts a little mischief in your pocket.'],
-   [9,'The Minimalist','You notice the finer details. Black Slate keeps the palette quiet and lets the texture do the talking.'],
-   [5,'The Romantic','You have a soft spot for pieces with a story. Moon Maiden brings a golden crescent and Art Nouveau lines to your everyday carry.'],
-   [16,'The Night Owl','The city feels like yours after midnight. After Hours pairs an inky silhouette with a glow of vermilion.']
- ]
- const questions=[
-  ['Your perfect evening?',['A last-minute gig','A book and a coffee','Dinner by candlelight','A midnight drive'],[0,1,2,3]],
-  ['What feels most like you?',['Vintage silk and gold','A biker jacket and boots','Dark denim and silver','Clean lines, no logos'],[2,0,3,1]],
-  ['Pick your palette.',['Graphite & silver','Scarlet & black','Midnight & ember','Sage & gold'],[1,0,3,2]]
- ]
- const colours=[['#cf3431','#181516'],['#403f43','#d8d6d1'],['#96a17c','#edbc65'],['#171c30','#ec623a']]
- const paths=['M14 2 4 14h7l-1 8 10-13h-7z','M12 2 22 12 12 22 2 12z M12 7l5 5-5 5-5-5z','M12 21C8 18 2 14 2 8a5 5 0 0 1 10 0 5 5 0 0 1 10 0c0 6-6 10-10 13Z','M19 16A9 9 0 0 1 9 3a9.5 9.5 0 1 0 10 13ZM17 3v7m-3.5-3.5h7']
+ const questions=personaQuestions,colours=personaColours,paths=personaPaths
  const answers=[]
- function match(a){return a[0]===a[2]?a[0]:a[1]}
  const rays=Array.from({length:32},(_,i)=>`<path transform="rotate(${i*11.25} 80 106)" d="M80 68V${i%2?60:52}"/>`).join('')
  host.innerHTML=`<div class="findWrap"><div class="findIntro">
  <div class="noirDeck" aria-hidden="true"><i></i><i></i><svg viewBox="0 0 160 220">
@@ -1733,13 +1860,13 @@ function pinch(box,full=false){
    const step=answers.length
    host.dataset.step=step
    if(step===3){
-     let [id,title,copy]=profiles[match(answers)]
-     if(!byId(id)||!inStock(id))id=groups.wallets.find(x=>byId(x)&&inStock(x))||id
+     const persona=personaFor(answers),title=persona.title,copy=persona.copy,id=personaPiece(persona)
      const name=byId(id)[3]
      panel.innerHTML=`<div class="findReveal"><div class="findEyebrow">Your match</div><h3 tabindex="-1">${title}</h3>
       <div class="findPiece"><button data-shop="${id}" aria-label="View ${name}"><img src="photos/${id}-square.webp" alt="${name}"></button>
       <div><strong>${name}</strong><span>${money(unitPrice(id))}</span><p>${copy}</p></div></div>
       <button class="findShop" data-shop="${id}">Shop this design &nbsp; →</button>
+      <button class="findSave" data-persona="${persona.key}">${customer?'Save as my personality':'Create an account to keep it'}</button>
       <button class="findAgain" data-reset>Retake quiz</button></div>`
    }else{
      const [title,options,keys]=questions[step]
@@ -1761,6 +1888,7 @@ function pinch(box,full=false){
    const btn=e.target.closest('button')
    if(!btn||!panel.contains(btn))return
    if(btn.hasAttribute('data-shop'))return openWallet(+btn.dataset.shop)
+   if(btn.hasAttribute('data-persona'))return keepPersona99(btn.dataset.persona)
    if(btn.hasAttribute('data-back'))answers.pop()
    else if(btn.hasAttribute('data-reset'))answers.length=0
    else if(btn.hasAttribute('data-answer'))answers.push(+btn.dataset.answer)
@@ -1768,7 +1896,8 @@ function pinch(box,full=false){
    draw(true)
  }
  draw()
-})()
+}
+mountFind()
 
 ;
 /* slider91.js */

@@ -62,6 +62,7 @@ public class NoirDbContext : DbContext, INoirDbContext
             customer.HasIndex(c => c.GoogleSubject).IsUnique().HasFilter("[GoogleSubject] IS NOT NULL");
             customer.Property(c => c.Email).HasMaxLength(200).IsRequired();
             customer.Property(c => c.Name).HasMaxLength(80).IsRequired();
+            customer.Property(c => c.Persona).HasMaxLength(20);
             customer.Property(c => c.PasswordHash).HasMaxLength(200);
             customer.Property(c => c.GoogleSubject).HasMaxLength(64);
             customer.Property(c => c.ResetTokenHash).HasMaxLength(64);

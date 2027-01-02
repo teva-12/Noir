@@ -41,3 +41,9 @@ Visual Studio → Publish على Noir.Api بنمط Release (WebDeploy من بر�
    `Email:User` = razzmn26@gmail.com ، `Email:Password` = App Password ، (اختياري) `Email:From`
 3. تسجيل جوجل: Google Cloud Console ← OAuth Client (Web) ← Authorized JavaScript origins = دومين الموقع، وحط الـ Client ID في `Google:ClientId`. من غيره الزر بيختفي.
 4. صور المنتجات بتتخزن في قاعدة البيانات (حد أقصى 3MB للصورة، 6 لكل منتج).
+
+## شخصية العميل (Persona)
+
+التسجيل فيه خطوة "Who are you?": اختبار الموقع بيحدد شخصية العميل وبتتحفظ مع حسابه، ويقدر يغيرها من حسابه في أي وقت.
+الـ Migration الجديد هيضيف عمود `Persona` لجدول Customers. لو عملت Migration قبل كده اعمل واحد جديد:
+`Add-Migration CustomerPersona` ثم `Update-Database`.
