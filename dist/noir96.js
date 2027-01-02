@@ -932,13 +932,28 @@ function bindForm(handler){
   finally{button.disabled=false}
  }
 }
+// The shop owner signs in on the same form: an admin email goes straight to the dashboard.
+async function adminSignIn(values){
+ try{
+  const response=await fetch('/api/admin/login',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Requested-With':'noir-admin'},body:JSON.stringify({email:values.email,password:values.password})})
+  if(!response.ok)return false
+  location.href='/admin/';return true
+ }catch{return false}
+}
 function signinView(){
  accountShell('Sign in',`<form novalidate>${field99('Email','email','email','autocomplete="username"')}${field99('Password','password','password','autocomplete="current-password"')}
  <div class="accError" role="alert"></div><button class="order" type="submit">Sign in</button>
  <button type="button" class="linkBtn99" onclick="openAccount('forgot')">Forgot your password?</button></form>${googleBlock()}
  <p class="swap99">New here? <button class="linkBtn99" onclick="openAccount('register')">Create an account</button></p>
  <p class="swap99"><button class="linkBtn99" onclick="openAccount('track')">Track an order without an account</button></p>`)
- bindForm(async v=>{customer=await acc.call('/login','POST',v);afterSignIn()})
+ bindForm(async v=>{
+  try{customer=await acc.call('/login','POST',v)}
+  catch(err){
+   if(err.status!==401||!await adminSignIn(v))throw err
+   return
+  }
+  afterSignIn()
+ })
  mountGoogle()
 }
 function registerView(){
