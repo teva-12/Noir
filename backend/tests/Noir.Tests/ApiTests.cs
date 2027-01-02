@@ -211,24 +211,6 @@ public class ApiTests : IClassFixture<NoirFactory>
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
-
-    [Fact]
-    public async Task Repeated_wrong_passwords_lock_the_account()
-    {
-        var client = _factory.CreateClient();
-        client.DefaultRequestHeaders.Add("X-Requested-With", "noir-admin");
-        var body = new { email = "victim@noir.test", password = "wrong-password-1" };
-
-        for (int i = 0; i < 5; i++)
-        {
-            Assert.Equal(HttpStatusCode.Unauthorized, (await client.PostAsJsonAsync("/api/admin/login", body)).StatusCode);
-        }
-
-        var locked = await client.PostAsJsonAsync("/api/admin/login", body);
-
-        Assert.Equal(HttpStatusCode.TooManyRequests, locked.StatusCode);
-        Assert.Contains("Too many failed attempts", await ErrorOf(locked));
-    }
 }
 
 // Own fixture, so these requests do not use up the order quota of the tests above.
@@ -255,5 +237,35 @@ public class RateLimitTests : IClassFixture<NoirFactory>
 
         Assert.Equal(HttpStatusCode.TooManyRequests, statuses[^1]);
         Assert.Contains(HttpStatusCode.BadRequest, statuses);
+    }
+}
+
+// Own fixture: the per-address login limit is shared, so other tests' sign-ins would otherwise use it up before the lockout shows.
+public class LoginLockoutTests : IClassFixture<NoirFactory>
+{
+    private readonly NoirFactory _factory;
+
+    public LoginLockoutTests(NoirFactory factory)
+    {
+        _factory = factory;
+    }
+
+    [Fact]
+    public async Task Repeated_wrong_passwords_lock_the_account()
+    {
+        var client = _factory.CreateClient();
+        client.DefaultRequestHeaders.Add("X-Requested-With", "noir-admin");
+        var body = new { email = "victim@noir.test", password = "wrong-password-1" };
+
+        for (int i = 0; i < 5; i++)
+        {
+            Assert.Equal(HttpStatusCode.Unauthorized, (await client.PostAsJsonAsync("/api/admin/login", body)).StatusCode);
+        }
+
+        var locked = await client.PostAsJsonAsync("/api/admin/login", body);
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, locked.StatusCode);
+        var json = await locked.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Contains("Too many failed attempts", json.GetProperty("error").GetString());
     }
 }
