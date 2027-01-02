@@ -256,10 +256,10 @@ function startCheckout(input){
  <div class="draft84" hidden>Details saved in this tab for 30 min.<button type="button" aria-label="Clear delivery details">Clear</button></div>
  <label>Full name<input name="customer" autocomplete="name" dir="auto" maxlength="90" required></label>
  <label>Mobile number<input name="phone" autocomplete="tel" dir="ltr" type="tel" placeholder="01X XXXX XXXX" maxlength="22" required></label>
- <div class="fields"><label>Governorate<select aria-label="Governorate" name="region" autocomplete="address-level1" required><option value="" disabled selected>Select governorate</option>${governorates.map(g=>`<option>${g}</option>`).join('')}</select></label>
+ <div class="fields"><label>Governorate<select aria-label="Governorate" name="region" autocomplete="address-level1" required><option value="" disabled selected>Select governorate</option>${governorates.map(g=>`<option value="${g}">${g}</option>`).join('')}</select></label>
  <label>City / area<input name="area" autocomplete="address-level2" dir="auto" maxlength="90" required></label></div>
  <label>Delivery address<textarea rows="2" name="street" dir="auto" autocomplete="street-address" placeholder="Street, building, floor and apartment" maxlength="240" required></textarea></label>
- <label>Payment method<select aria-label="Payment method" name="payment" required><option value="" disabled selected>Choose a payment method</option>${waysToPay.map(method=>`<option>${method}</option>`).join('')}</select></label>
+ <label>Payment method<select aria-label="Payment method" name="payment" required><option value="" disabled selected>Choose a payment method</option>${waysToPay.map(method=>`<option value="${method}">${method}</option>`).join('')}</select></label>
  <aside class="transferInfo" hidden aria-live="polite"><strong></strong><div><b dir="ltr">${instaPayNumber}</b><button type="button">Copy number</button></div><small>Wait for RΛZZMN to confirm your order on WhatsApp before transferring.</small></aside>
  <label>Order notes (optional)<input name="notes" dir="auto" maxlength="180" placeholder="Landmark or delivery instructions"></label>
  <button class="order" type="submit">Review order →</button></form>
