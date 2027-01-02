@@ -136,3 +136,12 @@ body{font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
 .pqCard99 b{font:400 18px "DM Serif Display",Georgia,serif}
 .pqCard99.on,.pqCard99:hover{border-color:#671e18;box-shadow:0 0 0 1px #671e18}
 @media(max-width:760px){.rays99{width:260px;height:260px;margin-left:-130px}.reveal99 img{width:170px;height:170px}}
+
+/* Checkout: shown when the customer comes back from WhatsApp */
+.done95{display:grid;justify-items:center;text-align:center;gap:10px;padding:18px 0 6px}
+.done95 h3{margin:0;font:400 28px/1.15 "DM Serif Display",Georgia,serif}
+.done95 p{margin:0;max-width:36ch}
+.tick95{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:#671e18;color:#fff3dc;font-size:32px;animation:pop99 .6s cubic-bezier(.2,1.4,.4,1) both}
+.ref95{font:700 20px/1.2 Manrope,Arial,sans-serif;letter-spacing:.06em;padding:8px 16px;background:#fff;border:1px dashed #b9a68f}
+.done95 .order,.done95 .direct{width:100%;margin-top:4px}
+.again95{font-size:14px;color:#6a4a3c}.again95 a{color:#671e18;font-weight:700}

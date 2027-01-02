@@ -218,10 +218,30 @@ function startCheckout(input){
    review.querySelector('#addressPreview').after(info)
    saveDelivery();step(1);form.hidden=true;review.hidden=false;dialog.scrollTop=0;review.querySelector('.ask').focus({preventScroll:true})
  }
- const clearOrdered=()=>{for(const id of ids)delete bag[id];syncBag()}
- link.addEventListener('click',()=>{if(review.dataset.ref)clearOrdered()})
+ const clearOrdered=()=>{for(const id of ids)delete bag[id];syncBag();if(bagBox.open)bagBox.close()}
+ link.addEventListener('click',()=>{
+   const ref=review.dataset.ref
+   if(!ref)return
+   clearOrdered()
+   // WhatsApp opens in another tab; what the customer finds on coming back is a confirmation, not the form again.
+   setTimeout(()=>{
+    step(2)
+    review.innerHTML=`<div class="done95"><span class="tick95" aria-hidden="true">✓</span><h3>Your order is registered</h3><p class="ref95" dir="ltr">${ref}</p>
+     <p>Send the message we prepared in WhatsApp. We reply there to confirm availability and the arrival date.</p>
+     <button class="order" type="button" data-track>Track this order</button><button type="button" class="direct" data-more>Continue shopping</button>
+     <p class="again95">Did WhatsApp not open? <a href="${link.href}" target="_blank" rel="noopener noreferrer">Open it again</a></p></div>`
+    dialog.scrollTop=0
+    review.querySelector('[data-more]').onclick=()=>finish()
+    review.querySelector('[data-track]').onclick=()=>{
+     const number=review.dataset.ref,phoneValue=form.elements.phone.value
+     dialog.close();openAccount('track')
+     const box=document.getElementById('account99')
+     if(box){box.querySelector('[name=number]').value=number;box.querySelector('[name=phone]').value=phoneValue}
+    }
+   },400)
+  })
  review.querySelector('button').onclick=()=>{step(0);payment.closest('label').after(info);review.hidden=true;link.removeAttribute('href');form.hidden=false;form.elements.customer.focus()}
- review.querySelector('.continue95').onclick=()=>{
+ const finish=()=>{
    // Once the order is registered its pieces leave the bag; without a registered order they stay, as before.
    if(review.dataset.ref)clearOrdered()
    else for(const id of ids)bag[id]=Math.max(bag[id]||0,lines[id])
@@ -231,6 +251,7 @@ function startCheckout(input){
    if(catalog&&!el('grid').querySelector('article')){el('available95').checked=false;shop('all');drawRecent()}
    if(!catalog&&!modal.open&&!history.state?.noirProduct)el('collection').scrollIntoView({block:'start'})
  }
+ review.querySelector('.continue95').onclick=finish
  dialog.onclose=()=>{dialog.replaceChildren();dialog.onclose=null}
  dialog.showModal();dialog.scrollTop=0
 }
