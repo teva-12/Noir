@@ -81,6 +81,19 @@ public static class DatabaseSeeder
             db.Settings.Add(new StoreSettings());
             await db.SaveChangesAsync();
         }
+        else
+        {
+            // A settings row created before the social fields existed comes out of the migration with them empty.
+            var existing = await db.Settings.OrderBy(s => s.Id).FirstAsync();
+            if (string.IsNullOrEmpty(existing.InstagramHandle) && string.IsNullOrEmpty(existing.TikTokHandle) && string.IsNullOrEmpty(existing.ContactEmail))
+            {
+                var defaults = new StoreSettings();
+                existing.InstagramHandle = defaults.InstagramHandle;
+                existing.TikTokHandle = defaults.TikTokHandle;
+                existing.ContactEmail = defaults.ContactEmail;
+                await db.SaveChangesAsync();
+            }
+        }
 
         if (await db.AdminUsers.AnyAsync())
         {
