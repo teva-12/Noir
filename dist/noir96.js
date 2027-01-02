@@ -351,14 +351,18 @@ function startCheckout(input){
    message.push('Delivery: '+money(sum.fee),'Order total: '+money(sum.total+sum.fee),'Estimated arrival if confirmed today: '+deliveryWindow(),'','Delivery details',address,'','Payment method: '+values.payment,values.payment===waysToPay[0]?'Please confirm availability and arrival date.':'Please confirm availability, arrival date and transfer details.')
    if(!info.hidden)message.splice(-1,0,'Transfer to: '+transferFor(values.payment))
    link.href=contact(message.join('\n'))
+   review.dataset.ref=ref
    review.querySelector('#addressPreview').textContent=(ref?'Order ref: '+ref+'\n\n':'')+address+'\n\nPayment method: '+values.payment+(info.hidden?'\nPay the courier when your order arrives.':'')
    review.querySelector('#addressPreview').after(info)
    saveDelivery();step(1);form.hidden=true;review.hidden=false;dialog.scrollTop=0;review.querySelector('.ask').focus({preventScroll:true})
  }
+ const clearOrdered=()=>{for(const id of ids)delete bag[id];syncBag()}
+ link.addEventListener('click',()=>{if(review.dataset.ref)clearOrdered()})
  review.querySelector('button').onclick=()=>{step(0);payment.closest('label').after(info);review.hidden=true;link.removeAttribute('href');form.hidden=false;form.elements.customer.focus()}
  review.querySelector('.continue95').onclick=()=>{
-   // Preserve direct checkout selections without doubling items already in the bag.
-   for(const id of ids)bag[id]=Math.max(bag[id]||0,lines[id])
+   // Once the order is registered its pieces leave the bag; without a registered order they stay, as before.
+   if(review.dataset.ref)clearOrdered()
+   else for(const id of ids)bag[id]=Math.max(bag[id]||0,lines[id])
    syncBag()
    dialog.close()
    for(const panel of [bagBox,pairDialog,modal])if(panel.open)panel.close()
