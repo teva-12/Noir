@@ -3,10 +3,9 @@
 const section=document.getElementById('structure')
 section.innerHTML=`<h2 id="structTitle">Wallet Structure</h2><div class="orbitTitle">360°</div>
 <div class="orbitStage"><canvas tabindex="0" aria-label="Nine Lives 3D wallet. Drag in any direction or use arrow keys. Use Q and E to roll." width="640" height="640"></canvas><svg aria-hidden="true" viewBox="0 0 560 560"></svg><output>Loading Nine Lives…</output></div>
-<p>Drag in any direction · Twist with two fingers</p>
 <div class="orbitBar"><button aria-pressed="true">Dimensions</button><button>Side view</button><button>Reset</button></div>
 <p class="orbitSpecs">60 mm wide &nbsp;·&nbsp; 103 mm tall &nbsp;·&nbsp; 21 mm deep</p>
-<p class="orbitNote">Approximate case dimensions, excluding the clasp and hinge.</p>`
+`
 const stage=section.querySelector('.orbitStage'),canvas=stage.querySelector('canvas'),svg=stage.querySelector('svg'),msg=stage.querySelector('output')
 const [dims,side,reset]=section.querySelectorAll('button')
 const {sin,cos,hypot,abs,PI}=Math

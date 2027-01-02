@@ -1,0 +1,8 @@
+/* RAZZMN wordmark sizing: header, drawer, footer */
+.logo{display:inline-flex;align-items:center;font-size:0;line-height:0;letter-spacing:0}
+.logo svg.wordmark98{display:block;width:auto;height:20px;margin:0}
+.logo svg.wordmark98 .letters{fill:currentColor}
+header .logo svg.wordmark98 path{animation:none}
+#drawer .logo svg.wordmark98{height:20px}
+.siteFoot .logo svg.wordmark98{height:26px}
+@media(max-width:760px){.logo svg.wordmark98{height:16px}#drawer .logo svg.wordmark98{height:16px}.siteFoot .logo svg.wordmark98{height:22px}}

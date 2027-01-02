@@ -906,3 +906,162 @@ html:not(.catalog) #grid.dragging{scroll-snap-type:none}
 html:not(.catalog) #grid.dragging *{cursor:grabbing}
 html:not(.catalog) #grid .item:first-child{scroll-snap-align:none start}
 html:not(.catalog) #grid .item:last-child{scroll-snap-align:none end}
+
+/* brand98.css */
+/* RAZZMN wordmark sizing: header, drawer, footer */
+.logo{display:inline-flex;align-items:center;font-size:0;line-height:0;letter-spacing:0}
+.logo svg.wordmark98{display:block;width:auto;height:20px;margin:0}
+.logo svg.wordmark98 .letters{fill:currentColor}
+header .logo svg.wordmark98 path{animation:none}
+#drawer .logo svg.wordmark98{height:20px}
+.siteFoot .logo svg.wordmark98{height:26px}
+@media(max-width:760px){.logo svg.wordmark98{height:16px}#drawer .logo svg.wordmark98{height:16px}.siteFoot .logo svg.wordmark98{height:22px}}
+
+/* refine99.css */
+/* RAZZMN refinement layer: calm, editorial, legible. Loaded last. */
+:root{--min:15px}
+body{font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+
+/* No decorative glyphs or ornaments */
+#collection:before,.history:before,.care:before,.care>div+div:before{display:none!important}
+.noirDeck{display:none!important}
+.findWrap{grid-template-columns:1fr 1.25fr}
+.findIntro{text-align:left}
+.findIntro p{margin-left:0}
+.intro h1 i,.manifesto em,.findIntro em,.findReveal em{font-style:normal;color:inherit}
+.navlist .saleLink{font-style:normal}
+
+/* Offer bar: one calm static line instead of a scrolling ticker */
+.ribbon{background:#671e18;justify-content:center}
+.ribbon .motion{display:none!important}
+.ribbon .reel{animation:none!important;transform:none!important;display:flex;justify-content:center;width:100%}
+.ribbon .deal:not(:first-child){display:none!important}
+.ribbon .deal:before{content:none!important}
+.ribbon .deal{display:inline-flex;align-items:center;gap:14px;font:600 16px/1 var(--ui);padding:0}
+.ribbon .deal strong{font-size:16px}
+.ribbon .deal small{font-size:15px;opacity:.95;text-decoration:underline;text-underline-offset:4px}
+.ribbon .offer{width:100%;min-height:52px;justify-content:center}
+
+/* Remove low-value microcopy */
+.walletHint,.orbitNote,.orbitStage+p,.departments span,.departments small,.summary small{display:none!important}
+
+/* Type scale: nothing below 14px, labels are quiet sentence-case */
+.tag,.index,.itemtype,#storyTitle,.findEyebrow,.siteFoot h3,.designBadge,.inside .tag{
+ font-size:14px!important;letter-spacing:.08em!important;line-height:1.4}
+.itemtype{text-transform:none;letter-spacing:.01em!important;font-weight:500;color:#6a4a3c}
+.designBadge{font-size:13px!important;padding:6px 10px}
+.cta{font-size:15px!important;letter-spacing:.1em}
+.findJump{font-size:16px!important;font-weight:600}
+.orbitBar button,.findBack,.siteFoot a,.siteFoot .footEnd,.siteFoot .footEnd a,.ask,.timing,.save,.findIntro p,.walletHint{font-size:15px!important}
+.siteFoot a{line-height:2}
+.footEnd,.footEnd a{color:#e7d3b2}
+.grid h3,.past h3{font-size:clamp(20px,1.6vw,24px)}
+.intro p{font-size:clamp(18px,1.4vw,21px);max-width:34ch}
+/* Between phone and desktop the copy must stay clear of the wallets on the right. */
+@media(min-width:761px) and (max-width:1135px){.intro p{font-size:clamp(16px,2vw,19px);max-width:min(34ch,36vw)}.lead .intro .cta{padding:0 22px}}
+.folds summary{font-size:18px}
+.price{font-size:17px}
+.departments strong{font-size:clamp(22px,2vw,28px)}
+
+/* Headlines: upright, confident */
+.lead .intro h1{letter-spacing:-.025em}
+.row h2,.duoIntro h2,.care h2,.inside h2,.findIntro h2{font-weight:400;letter-spacing:-.02em}
+
+/* Hero: crisp primary action */
+.cta{border-radius:0;min-height:52px;display:inline-flex;align-items:center;padding:0 32px}
+@media(max-width:760px){
+ body{font-size:16px}
+ .ribbon .deal{font-size:15px;gap:10px}
+ .designBadge,.item .designBadge{font-size:13px!important;padding:5px 8px}
+ .itemtype{font-size:14px!important}
+ .findWrap{grid-template-columns:1fr}
+}
+.bagButton b,.save b{font-size:12px}
+.offer small,.offer b,.pairBar small,small{font-size:14px!important}
+.offer b,.dealHint,.summary b{font-size:14px}
+.findPanel button svg,.findOpt svg{display:none!important}
+.siteFoot em,.siteFoot i,.siteFoot p i{font-style:normal}
+.logo svg.wordmark98{height:22px}
+
+#announce{background:#dfb77e;color:#170e0c;text-align:center;font:600 15px/1.4 var(--ui);padding:10px 16px}
+
+/* Account dialog */
+.account99{display:inline-flex;align-items:center;gap:8px;background:none;border:0;cursor:pointer;color:inherit;font:inherit}
+.account99 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6}
+#account99{width:min(440px,94%);max-height:92vh;border:0;border-radius:4px;padding:0;background:#f6f0e4;color:#301a16}
+#account99::backdrop{background:#170e0ca6}
+.acc99{padding:40px 32px 32px}
+.acc99 h2{font:400 34px/1.1 "DM Serif Display",Georgia,serif;margin:0 0 16px;letter-spacing:-.02em}
+.acc99 .sub99{font:700 15px/1.4 Manrope,Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;margin:24px 0 10px}
+.acc99 .accNote{color:#6a4a3c;margin:0 0 16px}
+.f99{display:block;margin-bottom:16px}.f99 span{display:block;font-weight:600;margin-bottom:6px;font-size:15px}
+.f99 input{width:100%;min-height:48px;padding:0 14px;border:1px solid #b9a68f;border-radius:2px;background:#fff;font:inherit;color:inherit}
+.f99 input:focus{outline:2px solid #671e18;outline-offset:1px}
+.hint99{display:block;color:#6a4a3c;font-size:14px;margin:-8px 0 14px}
+.accError{color:#b3261e;min-height:1.4em;margin-bottom:8px;font-weight:600}
+.okNote99{font-weight:700;color:#1e7a48}
+.acc99 .order{width:100%}
+.linkBtn99{background:none;border:0;padding:6px 0;color:#671e18;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.swap99{text-align:center;margin:14px 0 0}
+.or99{display:flex;align-items:center;gap:12px;margin:20px 0;color:#6a4a3c}.or99:before,.or99:after{content:"";flex:1;height:1px;background:#cdbda6}
+#g99{display:flex;justify-content:center;min-height:44px}
+.ord99{background:#fff;border:1px solid #ddd0bb;padding:14px 16px;margin-bottom:12px}
+.ordHead99{display:flex;justify-content:space-between;gap:12px;margin-bottom:8px}
+.ordLines99{color:#4d3830;margin-bottom:10px}.ordFoot99{display:flex;justify-content:space-between;font-weight:700}
+.st99{font-weight:700;font-size:14px;padding:2px 10px;border-radius:99px;background:#fbefd5;color:#9a5b00}
+.st99.Confirmed,.st99.Shipped{background:#e3edf7;color:#27527a}.st99.Delivered{background:#e3f3e9;color:#1e7a48}.st99.Cancelled{background:#fbe4e1;color:#b3261e}
+.accActions99{display:grid;gap:10px;margin-top:20px}
+.toast99{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#170e0c;color:#fff3dc;padding:12px 20px;border-radius:8px;z-index:9999;font-weight:600}
+.tools .account99 span{font-size:16px}
+@media(max-width:760px){.tools .account99 span{display:none}.account99{width:40px;justify-content:center}.acc99{padding:36px 20px 24px}}
+
+/* Personality: sign-up quiz, reveal, account card */
+.findPanel .findSave{display:inline-block;margin-top:10px;min-height:44px;padding:0 4px;background:none;border:0;color:inherit;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.pq99 h3{font:400 26px/1.2 "DM Serif Display",Georgia,serif;margin:10px 0 16px;outline:0}
+.pqStep99{display:flex;justify-content:space-between;align-items:center;font:700 13px/1 Manrope,Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#6a4a3c}
+.pqStep99 span{display:flex;gap:5px}.pqStep99 i{width:22px;height:3px;background:#d8c9b0}.pqStep99 i.lit{background:#671e18}
+.pqChoices99{display:grid;gap:10px}
+.pqChoices99 button{display:flex;align-items:center;gap:14px;min-height:56px;padding:10px 16px;text-align:left;background:#fff;border:1px solid #cdbda6;border-radius:2px;font:600 16px/1.3 Manrope,Arial,sans-serif;color:#301a16;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
+.pqChoices99 button:hover,.pqChoices99 button:focus-visible{background:#671e18;border-color:#671e18;color:#fff3dc;outline:0}
+.pqChoices99 button:active{transform:scale(.99)}
+.pqChoices99 svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6}
+.swatch99{width:22px;height:22px;flex:none;border-radius:50%;background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%);border:1px solid #0003}
+.pqNav99{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.pqNav99 button:disabled{opacity:.35;cursor:default;text-decoration:none}
+.pqDirect99{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px;padding-top:16px;border-top:1px solid #dccfb9}
+.pqDirect99 span{width:100%;font-size:14px;color:#6a4a3c}
+.pqDirect99 button{min-height:40px;padding:0 14px;background:none;border:1px solid #b9a68f;border-radius:99px;font:600 14px Manrope,Arial,sans-serif;color:#301a16;cursor:pointer}
+.pqDirect99 button:hover{border-color:#671e18;color:#671e18}
+
+.reveal99{position:relative;display:grid;justify-items:center;text-align:center;padding:8px 0 20px}
+.rays99{position:absolute;top:-6px;left:50%;width:300px;height:300px;margin-left:-150px;fill:none;stroke:#dfb77e;stroke-width:1.4;opacity:0;animation:raysIn99 .9s .1s forwards,spin99 60s linear infinite}
+.rays99 circle{stroke:#dfb77e55}
+.reveal99 img{position:relative;width:200px;height:200px;object-fit:cover;border-radius:50%;border:3px solid #dfb77e;box-shadow:0 14px 34px #0004;animation:pop99 .8s cubic-bezier(.2,1.4,.4,1) both}
+.reveal99 strong{position:relative;margin-top:18px;font:700 18px Manrope,Arial,sans-serif;animation:up99 .5s .45s both}
+.reveal99 p{position:relative;max-width:32ch;margin:8px 0 0;color:#4d3830;animation:up99 .5s .6s both}
+@keyframes pop99{from{opacity:0;transform:scale(.4) rotate(-14deg)}to{opacity:1;transform:none}}
+@keyframes up99{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes raysIn99{to{opacity:.9}}
+@keyframes spin99{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.reveal99 img,.reveal99 strong,.reveal99 p,.rays99{animation:none;opacity:1}}
+
+.persona99{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 6px;padding:12px;background:#fff;border:1px solid #ddd0bb;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.persona99 img{width:64px;height:64px;object-fit:cover;border-radius:50%;border:2px solid #dfb77e;flex:none}
+.persona99 span{display:grid;gap:2px}.persona99 small{color:#6a4a3c;font-size:13px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+.persona99 b{font:400 22px/1.2 "DM Serif Display",Georgia,serif}.persona99 em{font-style:normal;font-weight:700;color:#671e18;text-decoration:underline;text-underline-offset:3px}
+.persona99.empty{border-style:dashed;padding:16px}.persona99.empty small{text-transform:none;letter-spacing:0;font-weight:500;font-size:15px}
+.pqGrid99{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.pqCard99{display:grid;justify-items:center;gap:8px;padding:12px 8px;background:#fff;border:1px solid #cdbda6;font:inherit;color:inherit;cursor:pointer}
+.pqCard99 img{width:84px;height:84px;object-fit:cover;border-radius:50%;border:2px solid #dfb77e}
+.pqCard99 b{font:400 18px "DM Serif Display",Georgia,serif}
+.pqCard99.on,.pqCard99:hover{border-color:#671e18;box-shadow:0 0 0 1px #671e18}
+@media(max-width:760px){.rays99{width:260px;height:260px;margin-left:-130px}.reveal99 img{width:170px;height:170px}}
+
+/* Checkout: shown when the customer comes back from WhatsApp */
+.done95{display:grid;justify-items:center;text-align:center;gap:10px;padding:18px 0 6px}
+.done95 h3{margin:0;font:400 28px/1.15 "DM Serif Display",Georgia,serif}
+.done95 p{margin:0;max-width:36ch}
+.tick95{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:#671e18;color:#fff3dc;font-size:32px;animation:pop99 .6s cubic-bezier(.2,1.4,.4,1) both}
+.ref95{font:700 20px/1.2 Manrope,Arial,sans-serif;letter-spacing:.06em;padding:8px 16px;background:#fff;border:1px dashed #b9a68f}
+.done95 .order,.done95 .direct{width:100%;margin-top:4px}
+.again95{font-size:14px;color:#6a4a3c}.again95 a{color:#671e18;font-weight:700}
